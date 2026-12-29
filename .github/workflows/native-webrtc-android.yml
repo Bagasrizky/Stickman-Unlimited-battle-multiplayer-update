@@ -55,6 +55,9 @@ jobs:
             -DBUILD_SHARED_LIBS=OFF \
             -DNO_WEBSOCKET=ON -DNO_MEDIA=ON -DNO_EXAMPLES=ON -DNO_TESTS=ON \
             -DOPENSSL_ROOT_DIR="$RUNNER_TEMP/openssl-install" \
+            -DOPENSSL_INCLUDE_DIR="$RUNNER_TEMP/openssl-install/include" \
+            -DOPENSSL_SSL_LIBRARY="$RUNNER_TEMP/openssl-install/lib/libssl.a" \
+            -DOPENSSL_CRYPTO_LIBRARY="$RUNNER_TEMP/openssl-install/lib/libcrypto.a" \
             -DOPENSSL_USE_STATIC_LIBS=TRUE \
             -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/libdatachannel-install"
           cmake --build "$RUNNER_TEMP/libdatachannel-build" --parallel 2 --target datachannel
