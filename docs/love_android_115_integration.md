@@ -29,7 +29,7 @@ The project must be cloned with submodules. The original game source ZIP does no
 
 ## Native HTTP implementation gate
 
-The Lua queue and adapter are already tested, but there is still no native implementation. The implementation must not call Lua from worker threads, and the Lua-facing `start` and `poll` operations must remain non-blocking.
+A candidate implementation now exists in `native/android`: Java asynchronous HTTPS worker, JNI/Lua C module `native_http_c`, JSON codec, Lua wrapper, and Android bootstrap. The Lua modules are covered by CI; the C++/Java code has not yet been compiled against the exact LÖVE 11.5 tree. The implementation must not call Lua from worker threads, and the Lua-facing `start` and `poll` operations must remain non-blocking.
 
 Before choosing a backend, the implementation must demonstrate all of the following in a real LÖVE 11.5 Android build:
 
@@ -44,4 +44,4 @@ A blocking `lua-https` request call is not sufficient for the current game loop.
 
 ## Current status
 
-This document records verified packaging constraints only. No Android module source, native HTTP implementation, custom LÖVE APK, or device test has been produced. The Multiplayer menu remains locked and the original LAN/gameplay files remain untouched.
+The candidate Android HTTPS module source and packaging notes are present, but no pinned LÖVE 11.5 source tree, NDK build, custom APK, emulator run, or device test has been produced. The bridge must not be described as verified until those steps pass. The Multiplayer menu remains locked and the original LAN/gameplay files remain untouched.
