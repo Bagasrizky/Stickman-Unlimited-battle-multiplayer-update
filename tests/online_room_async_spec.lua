@@ -103,7 +103,7 @@ test("syncs peer roster before applying incoming WebRTC offer", function()
         peer.signals[#peer.signals+1] = {from=from,kind=kind,payload=payload}
         return true
     end
-    room:update(0.4)
+    for _ = 1, 4 do room:update(0.1) end
     local statePoll
     for id, req in pairs(driver.pending) do if req.url:match("/rooms/ABC123$") then statePoll=id end end
     assert(statePoll)
