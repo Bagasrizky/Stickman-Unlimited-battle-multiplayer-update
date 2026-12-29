@@ -1,36 +1,35 @@
 -- online.lua
--- Facade tunggal untuk lifecycle room online.
--- Seluruh room/signaling memakai online_room.lua; transport gameplay memakai peer adapter.
--- Modul ini tidak pernah memanggil Net atau mengubah network.lua (LAN).
-local Room = require("online_room")
+-- Async facade for online room lifecycle. LAN/network.lua is not referenced here.
+local Room = require("online_room_async")
 
 local Online = {}
 local room
-local config
 
 local function fail(message)
     return nil, message
 end
 
-function Online.configure(baseUrl, httpTransport, peerTransport)
+function Online.configure(baseUrl, httpDriver, peerTransport, options)
     if type(baseUrl) ~= "string" or not baseUrl:match("^https://") then
         return fail("baseUrl wajib HTTPS")
     end
-    if type(httpTransport) ~= "table" or type(httpTransport.request) ~= "function" then
-        return fail("HTTP transport tidak tersedia")
+    if type(httpDriver) ~= "table"
+        or type(httpDriver.start) ~= "function"
+        or type(httpDriver.poll) ~= "function" then
+        return fail("Async HTTP driver tidak tersedia")
     end
-    if type(peerTransport) ~= "table" or type(peerTransport.available) ~= "function" then
+    if type(peerTransport) ~= "table"
+        or type(peerTransport.available) ~= "function"
+        or type(peerTransport.setSignalHandler) ~= "function" then
         return fail("WebRTC peer adapter tidak tersedia")
     end
     if room and room.status ~= "offline" and room.status ~= "error" then
         return fail("Keluar dari room aktif sebelum mengganti konfigurasi")
     end
-    config = {
-        baseUrl = baseUrl,
-        httpTransport = httpTransport,
-        peerTransport = peerTransport,
-    }
-    room = Room.new(baseUrl, httpTransport, peerTransport)
+    if room and type(room.close) == "function" then room:close() end
+    local ok, created = pcall(Room.new, baseUrl, httpDriver, peerTransport, options)
+    if not ok then return fail("Gagal membuat room online: " .. tostring(created)) end
+    room = created
     return true
 end
 
@@ -42,25 +41,27 @@ function Online.state()
     if not room then
         return {
             status = "offline", role = nil, roomCode = nil, playerId = nil,
-            players = {}, allReady = false, error = nil,
+            hostId = nil, players = {}, allReady = false, error = nil,
         }
     end
     return room
 end
 
-function Online.createRoom()
+-- Room operations are asynchronous. Each accepts an optional completion callback:
+-- callback(success:boolean, error:string|nil).
+function Online.createRoom(callback)
     if not room then return fail("Online.configure harus dipanggil terlebih dahulu") end
-    return room:create()
+    return room:create(callback)
 end
 
-function Online.joinRoom(code)
+function Online.joinRoom(code, callback)
     if not room then return fail("Online.configure harus dipanggil terlebih dahulu") end
-    return room:join(code)
+    return room:join(code, callback)
 end
 
-function Online.setReady(value)
+function Online.setReady(value, callback)
     if not room then return fail("Tidak ada konfigurasi online") end
-    return room:setReady(value == true)
+    return room:setReady(value == true, callback)
 end
 
 function Online.canStart()
@@ -77,12 +78,19 @@ function Online.sendGameplay(packet)
     return room:sendGameplay(packet)
 end
 
+function Online.consumeGameplayEvents()
+    if not room then return {} end
+    return room:consumeGameplayEvents()
+end
+
 function Online.update(dt)
     if room then room:update(dt) end
 end
 
-function Online.leave()
-    if room then room:leave() end
+function Online.leave(callback)
+    if room then return room:leave(callback) end
+    if callback then callback(true) end
+    return true
 end
 
 return Online
