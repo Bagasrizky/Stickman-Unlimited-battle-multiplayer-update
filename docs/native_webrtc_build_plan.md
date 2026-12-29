@@ -33,10 +33,10 @@ The module must queue native callbacks and let Lua drain them through `pollEvent
 
 ### Android
 
-- Build against the LÖVE 11.5 Android source tree and its supported third-party Lua C module integration point.
+- Build against the LÖVE 11.5 Android source tree and its supported third-party Lua C module integration point at `love/src/jni/lua-modules/` (confirmed in the upstream `11.5` tag). Each module folder needs an `Android.mk`; if Java sources are required, `java.txt` identifies their source root. The module's `LOCAL_MODULE_FILENAME` must match its folder name.
 - Compile the WebRTC native dependency and Lua binding for each packaged Android ABI.
 - Include required Android network permissions and verify lifecycle cleanup when the app is paused, resumed, or closed.
-- The original game archive does not include a LÖVE Android source tree, Android Gradle project, NDK configuration, or WebRTC native dependency. Those build inputs are prerequisites for producing an APK with this module.
+- The original game archive does not include a LÖVE Android source tree, Android Gradle project, NDK configuration, or WebRTC native dependency. The upstream LÖVE 11.5 Android tag specifies JDK 17, Android SDK API 34, and NDK 25.2.9519653 for its build. Those build inputs are prerequisites for producing an APK with this module.
 
 ### Desktop
 
