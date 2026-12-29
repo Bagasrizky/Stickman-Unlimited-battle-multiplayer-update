@@ -21,6 +21,7 @@ on:
       - "online_json.lua"
       - "online_android_http.lua"
       - "native/android/**"
+      - "native/webrtc/**"
       - "tests/online_*_spec.lua"
       - "tests/native_http_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
@@ -46,3 +47,5 @@ jobs:
           lua5.4 tests/native_http_spec.lua
           lua5.4 tests/online_signaling_async_spec.lua
           lua5.4 tests/online_room_async_spec.lua
+          lua5.4 tests/online_webrtc_spec.lua
+          lua5.4 tests/online_game_session_spec.lua
