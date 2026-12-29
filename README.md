@@ -74,3 +74,8 @@ online_manual_signaling.lua implements a bounded, versioned copy/paste envelope 
 ## Stage-3 gameplay integration
 
 The stage-3 `.love` package now contains a distinct host-authoritative `online` simulation path and render-only `online_client` path. Clients send movement/skill/action inputs; the host runs the original simulation and sends frame snapshots with map metadata. `network.lua` remains byte-identical. Lua syntax and archive integrity checks passed. The native WebRTC module is still not compiled, so real online play is not yet verified. See `docs/stage3_host_authoritative_gameplay.md`.
+
+
+## Stage-4 native build scaffold
+
+Added `native/webrtc/CMakeLists.txt`, `native/webrtc/build.sh`, `native/webrtc/BUILDING.md`, and `tests/native_module_smoke.lua` to define the LuaJIT/libdatachannel module build and its first smoke-test gate. This is build scaffolding only: the current environment lacks libdatachannel, LuaJIT development files, and the Android NDK, so no native binary was compiled and no Android APK or playable online build is claimed. See `docs/stage4_native_build_scaffold.md` for exact validation status and remaining acceptance tests.
