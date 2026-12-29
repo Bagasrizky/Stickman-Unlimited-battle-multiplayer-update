@@ -9,7 +9,7 @@ Room.__index = Room
 local function copyPlayers(players)
     local out = {}
     for i, player in ipairs(players or {}) do
-        out[i] = { id = player.id, ready = player.ready == true }
+        out[i] = { id = player.id, ready = player.ready == true, host = player.host == true }
     end
     return out
 end
