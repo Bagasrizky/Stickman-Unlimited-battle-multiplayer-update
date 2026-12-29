@@ -15,7 +15,13 @@ function Driver.new(native)
     assert(type(native.poll) == "function", "native.poll wajib tersedia")
     assert(type(native.cancel) == "function", "native.cancel wajib tersedia")
     assert(type(native.close) == "function", "native.close wajib tersedia")
-    return setmetatable({ native = native, closed = false }, Driver)
+    local self = setmetatable({ native = native, closed = false }, Driver)
+    -- online_http_queue expects a dot-call driver contract: start(id, ...).
+    self.start = function(id, method, url, body) return Driver.start(self, id, method, url, body) end
+    self.poll = function() return Driver.poll(self) end
+    self.cancel = function(id) return Driver.cancel(self, id) end
+    self.close = function() return Driver.close(self) end
+    return self
 end
 
 function Driver:start(id, method, url, body)
