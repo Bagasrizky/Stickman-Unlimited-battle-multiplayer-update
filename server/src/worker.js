@@ -15,7 +15,7 @@ const roomCode = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return Array.from(crypto.getRandomValues(new Uint8Array(6)), b => chars[b % chars.length]).join("");
 };
-const publicPlayers = room => room.players.map(({ id, ready }) => ({ id, ready }));
+const publicPlayers = room => room.players.map(({ id, ready }) => ({ id, ready, host: id === room.host }));
 
 export default {
   async fetch(request, env) {
