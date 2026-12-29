@@ -14,6 +14,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online.lua`: isolated online facade and lifecycle interface.
 - `online_signaling.lua`: HTTPS signaling client with injected HTTP transport.
 - `online_http_queue.lua`: asynchronous request/completion queue; native driver work is started without blocking and Lua callbacks are dispatched from the main-thread update.
+- `online_native_http_driver.lua`: strict adapter for a future platform-native HTTPS module; validates its API and forwards requests without a blocking fallback. It is an adapter only, not the native HTTPS implementation.
 - `online_room.lua`: room orchestration, player/readiness refresh, signal dispatch, host start gate, and DataChannel send delegation.
 - `server/src/worker.js`: signaling-only room service.
 - `docs/`: integration boundaries, adapter contracts, and the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`).
@@ -32,7 +33,7 @@ GitHub Actions has separate regression suites for the signaling Worker and Lua o
 See `docs/uploaded_source_audit.md` for confirmed integration points and the preservation boundary based on the re-uploaded original source. In particular, `network.lua` is excluded from planned changes.
 
 ## Required next integration stages
-1. Implement and validate the native asynchronous HTTPS driver required by `online_http_queue.lua`.
+1. Implement the native Android/desktop HTTPS module behind `online_native_http_driver.lua`, then migrate signaling and room operations to asynchronous state machines.
 2. Pin and build a real native WebRTC implementation for LÖVE Android and desktop; see `docs/native_webrtc_c_api_mapping.md` for the verified C API mapping and lifecycle constraints.
 3. Migrate room/signaling operations to asynchronous request/completion state machines and configure the deployed Worker endpoint.
 4. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
