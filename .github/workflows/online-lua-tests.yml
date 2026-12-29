@@ -4,7 +4,9 @@ on:
   push:
     paths:
       - "online_protocol.lua"
+      - "online_signaling.lua"
       - "tests/online_protocol_spec.lua"
+      - "tests/online_signaling_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
   pull_request:
     paths:
