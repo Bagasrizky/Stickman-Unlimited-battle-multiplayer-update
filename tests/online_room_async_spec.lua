@@ -73,7 +73,7 @@ test("join rejects unavailable peer and otherwise creates client lobby", functio
 end)
 
 test("ready state and start gate are asynchronous and host-authoritative", function()
-    local room, driver, _, complete = fixture()
+    local room, driver, peer, complete = fixture()
     local createId = assert(room:create(function() end))
     complete(createId, 201, {code="ABC123", playerId="host", token="secret"})
     local stateId
