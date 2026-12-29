@@ -39,7 +39,6 @@ test("supports join, ready state, and all-ready calculation", async () => {
   const guest = (await json(await post(room, "/join", {}))).body;
   assert.equal(guest.playerId, "p2");
 
-  await post(room, "/ready", { token: host.token, ready: true });
   const ready = await json(await post(room, "/ready", { token: guest.token, ready: true }));
   assert.equal(ready.body.allReady, true);
   const state = await json(await room.fetch(new Request("https://room/state")));
