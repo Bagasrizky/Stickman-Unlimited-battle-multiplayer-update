@@ -4,8 +4,8 @@ local Protocol = require("online_protocol")
 
 local function fakeRoom()
     local room={events={},sent={}}
-    function room.consumeGameplayEvents() local e=room.events;room.events={};return e end
-    function room.sendGameplay(packet) room.sent[#room.sent+1]=packet;return true end
+    function room:consumeGameplayEvents() local e=self.events;self.events={};return e end
+    function room:sendGameplay(packet) self.sent[#self.sent+1]=packet;return true end
     return room
 end
 
