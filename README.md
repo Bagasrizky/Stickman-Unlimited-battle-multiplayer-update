@@ -5,9 +5,10 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 
 ## Online architecture
 - Room-code lobby: six-character code, maximum four players.
-- Cloudflare Worker coordinates room membership, ready state, and SDP/ICE signaling only.
-- Gameplay packets must travel directly over WebRTC DataChannels.
-- STUN only; no TURN or gameplay relay fallback. Some NAT/CGNAT/firewall combinations will prevent direct P2P.
+- No dedicated game server, Cloudflare Worker, VPN, ZeroTier, Tailscale, Meshnet, TURN, or gameplay relay.
+- WebRTC DataChannels carry gameplay directly between devices.
+- Signaling uses manual copy/paste offer/answer/ICE text bundles through an ordinary messaging app; a short room code alone cannot connect peers without a rendezvous service.
+- STUN is optional address discovery (not a gameplay relay); disable it for a literal no-external-service mode, with substantially lower internet connectivity.
 - Host-authoritative match simulation; host departure closes the room, with no host migration.
 
 ## Implemented source modules in this repository
@@ -64,3 +65,8 @@ The native module is named `native_http_c` to avoid colliding with the Lua
 in GitHub Actions (including the JSON codec and wrapper/driver integration).
 The Java/C++ sources have not been compiled against the exact LÖVE 11.5 Android
 tree or tested in an APK/device; this is not yet a verified runtime transport.
+
+
+## Serverless manual signaling milestone
+
+online_manual_signaling.lua implements a bounded, versioned copy/paste envelope for WebRTC offer/answer/ICE messages. See docs/serverless_manual_p2p.md for the connection flow and unavoidable NAT limitations. This module is not yet wired to the menu or native bridge; no playable multiplayer build is claimed.
