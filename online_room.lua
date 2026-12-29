@@ -34,11 +34,24 @@ function Room.new(baseUrl, httpTransport, peerTransport)
 end
 
 function Room:available()
-    return self.peer.available() == true
+    local ok, available = pcall(self.peer.available)
+    return ok and available == true
 end
 
 function Room:_fail(err)
     self.error = tostring(err or "unknown_error")
+    -- Kegagalan setelah room dibuat harus melepas peer dan token lokal.
+    -- Jika host, leave() juga menutup room di Worker; jika jaringan putus,
+    -- kredensial lokal tetap dibersihkan oleh Signaling:leave().
+    if self.peer and type(self.peer.closeAll) == "function" then
+        pcall(self.peer.closeAll)
+    end
+    if self.signaling and self.signaling:isInRoom() then
+        pcall(function() self.signaling:leave() end)
+    end
+    self.peers, self.players = {}, {}
+    self.roomCode, self.playerId, self.role = nil, nil, nil
+    self.allReady, self.lastPoll = false, 0
     self.status = "error"
     return nil, self.error
 end
@@ -86,13 +99,16 @@ function Room:_handleSignals()
     local messages, err = self.signaling:pollSignals()
     if not messages then return self:_fail(err) end
     for _, message in ipairs(messages) do
-        if message.type == "offer" or message.type == "answer" or message.type == "ice" then
-            if type(self.peer.onSignal) ~= "function" then
-                return self:_fail("Native bridge tidak menyediakan onSignal")
-            end
-            local ok, peerErr = self.peer.onSignal(message.from, message.type, message.payload)
-            if ok == false then return self:_fail(peerErr or "WebRTC signal rejected") end
+        if type(message) ~= "table" or type(message.from) ~= "string"
+            or (message.type ~= "offer" and message.type ~= "answer" and message.type ~= "ice")
+            or message.payload == nil then
+            return self:_fail("Format sinyal WebRTC dari server tidak valid")
         end
+        if type(self.peer.onSignal) ~= "function" then
+            return self:_fail("Native bridge tidak menyediakan onSignal")
+        end
+        local ok, peerErr = self.peer.onSignal(message.from, message.type, message.payload)
+        if ok == false then return self:_fail(peerErr or "WebRTC signal rejected") end
     end
     return true
 end
