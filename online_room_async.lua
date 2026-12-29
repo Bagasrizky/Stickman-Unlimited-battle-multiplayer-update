@@ -172,7 +172,7 @@ function Room:startMatch()
         return nil, "datachannel_unavailable"
     end
     local ok, err = self.peer.startDataChannels(self.players, self.playerId)
-    if ok == false then return self:_fail(err or "DataChannel belum siap") end
+    if ok == false then return nil, err or "DataChannel belum siap" end
     self.status = "playing"
     return true
 end
