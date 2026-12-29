@@ -9,54 +9,65 @@ local function test(name, fn)
     io.write("PASS: " .. name .. "\n")
 end
 
-local function fakeHttp()
-    local calls = {}
-    return {
-        calls = calls,
-        request = function(method, url, body)
-            calls[#calls + 1] = { method = method, url = url, body = body }
-            if url:match("/rooms$") then
-                return 201, { code = "AB23CD", playerId = "p1", token = "host-token" }
-            end
-            if url:match("/rooms/AB23CD$") then
-                return 200, { players = { {id="p1", ready=true} }, allReady=false }
-            end
-            return 500, { error = "unexpected_request" }
-        end
-    }
-end
+local function fixture()
+    local driver = { pending = {}, events = {}, closed = false }
+    function driver.start(id, method, url, body)
+        driver.pending[id] = { method=method, url=url, body=body }
+        return true
+    end
+    function driver.poll()
+        local events = driver.events
+        driver.events = {}
+        return events
+    end
+    function driver.cancel(id) driver.pending[id] = nil; return true end
+    function driver.close() driver.closed = true end
 
-local function fakePeer()
-    return {
-        available = function() return true end,
-        setSignalHandler = function() end,
-        closeAll = function() end,
-    }
+    local peer = { closed = 0 }
+    function peer.available() return true end
+    function peer.setSignalHandler(fn) peer.signalHandler = fn end
+    function peer.closeAll() peer.closed = peer.closed + 1 end
+
+    return driver, peer
 end
 
 test("exposes a safe offline state before configuration", function()
-    local state = Online.state()
-    assert(state.status == "offline")
+    Online.leave()
+    assert(Online.state().status == "offline")
     assert(not Online.available())
 end)
 
-test("configures the shared room lifecycle and creates a host room", function()
-    local http = fakeHttp()
-    local peer = fakePeer()
-    assert(Online.configure("https://signal.example", http, peer))
+test("configures with a genuinely asynchronous HTTP driver", function()
+    local driver, peer = fixture()
+    assert(Online.configure("https://signal.example", driver, peer))
     assert(Online.available())
-    assert(Online.createRoom())
-    local state = Online.state()
-    assert(state.status == "lobby" and state.role == "host")
-    assert(state.roomCode == "AB23CD" and state.playerId == "p1")
-    assert(#http.calls == 2)
-    Online.leave()
     assert(Online.state().status == "offline")
+    assert(Online.leave())
+end)
+
+test("rejects synchronous-only HTTP transports", function()
+    local driver, peer = fixture()
+    local syncOnly = { request = function() return 200, {} end }
+    local ok, err = Online.configure("https://signal.example", syncOnly, peer)
+    assert(ok == nil and err == "Async HTTP driver tidak tersedia")
 end)
 
 test("rejects non-HTTPS configuration", function()
-    local ok, err = Online.configure("http://signal.example", fakeHttp(), fakePeer())
+    local driver, peer = fixture()
+    local ok, err = Online.configure("http://signal.example", driver, peer)
     assert(ok == nil and err == "baseUrl wajib HTTPS")
+end)
+
+test("create room remains asynchronous until native completion", function()
+    local driver, peer = fixture()
+    assert(Online.configure("https://signal.example", driver, peer))
+    local completed
+    local id = assert(Online.createRoom(function(ok) completed = ok end))
+    assert(type(id) == "number")
+    assert(completed == nil)
+    assert(Online.state().status == "connecting")
+    assert(driver.pending[id] and driver.pending[id].url:match("/rooms$"))
+    Online.leave()
 end)
 
 io.write("All online facade tests passed.\n")
