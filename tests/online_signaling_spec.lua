@@ -68,8 +68,12 @@ test("ready and signaling requests carry the room token", function()
 end)
 
 test("poll returns only the messages array", function()
-    local transport = fakeTransport(function()
-        return 200, { messages = { { from = "p1", type = "ice", payload = { candidate = "x" } } } }
+    local transport = fakeTransport(function(method, url)
+        if url:match("/join$") then return 201, { playerId = "p2", token = "guest-token" } end
+        if url:match("/poll$") then
+            return 200, { messages = { { from = "p1", type = "ice", payload = { candidate = "x" } } } }
+        end
+        return 500, { error = "unexpected" }
     end)
     local client = Signaling.new("https://signal.example", transport)
     assert(client:joinRoom("AB23CD"))
