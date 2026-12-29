@@ -1,40 +1,46 @@
 # Android native HTTPS module
 
-The Android Java worker lives in `src/java/org/love2d/nativehttp/NativeHttp.java`.
-The LÖVE 11.5 third-party module root is this directory when copied to
-`love/src/jni/lua-modules/native_http`.
+This directory is a LÖVE 11.5 third-party module source tree. Copy it to
+`love/src/jni/lua-modules/native_http_c` (the folder name must match
+`LOCAL_MODULE_FILENAME`).
 
-## Current bridge API
+## Lua module stack
 
-The new `native_http.cpp` is the JNI/Lua C bridge. It resolves
-`org.love2d.nativehttp.NativeHttp` through the active Activity's class loader,
-then calls the Java helper on the Lua/LÖVE thread. It does not use
-`FindClass` for the application class.
+- Native shared module: `native_http_c` (JNI bridge in `native_http.cpp`).
+- Lua wrapper: repository root `native_http.lua`, which converts JSON strings
+  to/from Lua tables.
+- JSON codec: repository root `online_json.lua`.
+- Bootstrap: `online_android_http.lua`, which returns the dot-call driver
+  expected by `online_http_queue.lua`.
 
-The low-level module is named `native_http` and currently exposes:
+The unique `native_http_c` name is intentional: it prevents the native shared
+module from colliding with the Lua file named `native_http.lua`.
+
+## Native API
 
 - `start(id, method, httpsUrl, bodyJsonString) -> accepted, reason`
 - `poll() -> completionJsonString`
 - `cancel(id) -> boolean`
 - `close()`
 
-This is deliberately a low-level bridge. It is **not yet drop-in compatible**
-with `online_native_http_driver.lua`: that adapter expects a Lua table for the
-request body and an array of Lua event tables from `poll()`. A Lua JSON
-serialization/deserialization wrapper is still required.
+The Java worker performs bounded HTTPS requests off the LÖVE thread. It
+requires HTTPS, keeps Android's normal TLS certificate and hostname checks,
+disables redirects, bounds request/response bodies, and returns completions
+for Lua-thread polling. It does not call Lua/JNI from worker threads.
 
 ## Build integration
 
-- `Android.mk` builds the module as `native_http.so`.
+- `Android.mk` builds `native_http_c.so`.
 - `java.txt` points to `src/java`.
-- Copy the complete `native/android` directory to the LÖVE 11.5 module path.
-- Ensure the Android shrinker keeps
-  `org.love2d.nativehttp.NativeHttp` and its public static methods; JNI invokes
-  the class by a string name.
-- The module links against `liblove`, following the upstream LÖVE third-party
-  module pattern.
+- Merge `proguard-rules.pro` into the Android app's shrinker rules so JNI
+  methods are not renamed or removed.
+- The module links against `liblove` and uses the LÖVE 11.5 third-party Lua
+  module integration path.
+- Ensure the Android app has the normal INTERNET permission.
 
-## Verification status
+## Verification boundary
 
-No Android NDK build, APK build, emulator run, or device test has been performed.
-The C++ source must still be compiled against the exact pinned LÖVE 11.5 tree.
+The Lua JSON codec and wrapper have GitHub Actions tests. The C++ JNI bridge
+and Java worker have **not** been compiled against a pinned LÖVE 11.5 Android
+tree, built into an APK, or run on an emulator/device. The native bridge is
+therefore an implementation candidate, not a verified Android transport yet.
