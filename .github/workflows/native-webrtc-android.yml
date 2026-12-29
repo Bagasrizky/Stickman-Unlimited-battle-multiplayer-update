@@ -91,13 +91,26 @@ jobs:
           cp "$RUNNER_TEMP/openssl-install/lib/libcrypto.a" "$MODULE/prebuilt/arm64-v8a/"
           # This CI gate targets the user's ARM64 Android device only.
           sed -i "s/abiFilters 'armeabi-v7a', 'arm64-v8a'/abiFilters 'arm64-v8a'/" "$RUNNER_TEMP/love-android/love/build.gradle"
+          sed -i "/abiFilters += 'x86_64'/d" "$RUNNER_TEMP/love-android/love/build.gradle"
+          APP_ASSETS="$RUNNER_TEMP/love-android/app/src/embed/assets"
+          mkdir -p "$APP_ASSETS"
+          cp native/webrtc/android/smoke-app/conf.lua "$APP_ASSETS/conf.lua"
+          cp native/webrtc/android/smoke-app/main.lua "$APP_ASSETS/main.lua"
+          for module in online_json.lua online_webrtc.lua online_manual_signaling.lua online_p2p_bootstrap.lua; do
+            cp "$module" "$APP_ASSETS/$module"
+          done
           cd "$RUNNER_TEMP/love-android"
           chmod +x gradlew
-          ./gradlew --no-daemon :love:externalNativeBuildEmbedRelease
-          find love/build -type f -name 'libwebrtc_native.so' -print -exec file {} \;
-          test "$(find love/build -type f -name 'libwebrtc_native.so' | wc -l)" -ge 1
+          ./gradlew --no-daemon assembleEmbedNoRecordDebug
+          APK="$(find app/build/outputs/apk -type f -name '*embed*debug.apk' -print -quit)"
+          test -n "$APK"
+          unzip -l "$APK" | grep 'lib/arm64-v8a/libwebrtc_native.so'
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$APK" | grep 'android.permission.INTERNET'
           mkdir -p "$GITHUB_WORKSPACE/android-webrtc-artifact"
-          find love/build -type f -name 'libwebrtc_native.so' -exec cp {} "$GITHUB_WORKSPACE/android-webrtc-artifact/" \;
+          cp "$APK" "$GITHUB_WORKSPACE/android-webrtc-artifact/stickman-p2p-android-arm64-debug.apk"
+          find love/build -type f -name 'libwebrtc_native.so' -print -exec file {} \\;
+          test "$(find love/build -type f -name 'libwebrtc_native.so' | wc -l)" -ge 1
+          find love/build -type f -name 'libwebrtc_native.so' -exec cp {} "$GITHUB_WORKSPACE/android-webrtc-artifact/" \\;
       - uses: actions/upload-artifact@v4
         with:
           name: webrtc-native-android-arm64
