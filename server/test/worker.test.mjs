@@ -44,6 +44,8 @@ test("supports join, ready state, and all-ready calculation", async () => {
   const state = await json(await room.fetch(new Request("https://room/state")));
   assert.equal(state.body.playerCount, 2);
   assert.equal(state.body.allReady, true);
+  assert.equal(state.body.players.find(p => p.id === host.playerId).host, true);
+  assert.equal(state.body.players.find(p => p.id === guest.playerId).host, false);
 });
 
 test("signals are private to their target and require authentication", async () => {
@@ -172,4 +174,5 @@ test("public Worker routes create, join, state, and authenticated ready", async 
   const state = await json(await call("GET", "/rooms/" + code));
   assert.equal(state.status, 200);
   assert.equal(state.body.players.length, 2);
+  assert.equal(state.body.players.find(p => p.id === created.body.playerId).host, true);
 });
