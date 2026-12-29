@@ -11,7 +11,7 @@ The new `native_http.cpp` is the JNI/Lua C bridge. It resolves
 then calls the Java helper on the Lua/LÖVE thread. It does not use
 `FindClass` for the application class.
 
-The low-level module is named `native_http_c` and currently exposes:
+The low-level module is named `native_http` and currently exposes:
 
 - `start(id, method, httpsUrl, bodyJsonString) -> accepted, reason`
 - `poll() -> completionJsonString`
