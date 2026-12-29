@@ -90,7 +90,7 @@ test("polls state and delivers incoming SDP/ICE to native peer adapter", functio
     local peer = makePeer()
     local room = Room.new("https://signal.example", http, peer)
     assert(room:create())
-    room:update(0.35)
+    for _ = 1, 4 do room:update(0.1) end
     assert(#peer.received == 1)
     assert(peer.received[1].from == "p2" and peer.received[1].kind == "offer")
     assert(peer.syncCount == 1)
