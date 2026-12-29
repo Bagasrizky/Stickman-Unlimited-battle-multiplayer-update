@@ -5,6 +5,7 @@ on:
     paths:
       - "online.lua"
       - "online_*.lua"
+      - "native_http.lua"
       - "tests/online_*_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
   pull_request:
@@ -31,5 +32,6 @@ jobs:
           lua5.4 tests/online_facade_spec.lua
           lua5.4 tests/online_http_queue_spec.lua
           lua5.4 tests/online_native_http_driver_spec.lua
+          lua5.4 tests/native_http_spec.lua
           lua5.4 tests/online_signaling_async_spec.lua
           lua5.4 tests/online_room_async_spec.lua
