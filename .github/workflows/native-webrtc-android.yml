@@ -114,6 +114,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: webrtc-native-android-arm64
-          path: |\n            android-webrtc-artifact/libwebrtc_native.so\n            android-webrtc-artifact/stickman-p2p-android-arm64-debug.apk
+          path: |
+            android-webrtc-artifact/libwebrtc_native.so
+            android-webrtc-artifact/stickman-p2p-android-arm64-debug.apk
           if-no-files-found: error
           retention-days: 14
