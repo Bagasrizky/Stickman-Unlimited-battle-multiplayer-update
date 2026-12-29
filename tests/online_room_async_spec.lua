@@ -22,7 +22,7 @@ local function fixture()
     end
     function driver.cancel() return true end
     function driver.close() driver.closed = true end
-    local peer = { signals={}, synced=0, closed=0 }
+    local peer = { signals={}, synced=0, closed=0, pendingEvents={} }
     function peer.available() return true end
     function peer.setSignalHandler(fn) peer.signalHandler = fn end
     function peer.onSignal(from, kind, payload)
@@ -32,6 +32,8 @@ local function fixture()
     function peer.syncPeers() peer.synced = peer.synced + 1; return true end
     function peer.startDataChannels() return true end
     function peer.sendData(packet) peer.lastPacket = packet; return true end
+    function peer.update() end
+    function peer.consumeEvents() local e=peer.pendingEvents; peer.pendingEvents={}; return e end
     function peer.closeAll() peer.closed = peer.closed + 1 end
     local room = Room.new("https://signal.example", driver, peer)
     local function complete(id, status, payload, err)
@@ -82,9 +84,26 @@ test("ready state and start gate are asynchronous and host-authoritative", funct
     complete(readyId, 200, {players={{id="host",ready=true},{id="guest",ready=true}}, allReady=true})
     assert(room:canStart())
     assert(room:startMatch() and room.status == "playing")
+    assert(peer.lastPacket.type == "match_start" and peer.lastPacket.version == 1)
     assert(room:sendGameplay({seq=1}))
 end)
 
+
+
+test("client enters playing only after host match-start DataChannel packet", function()
+    local room, driver, peer, complete = fixture()
+    local joinId = assert(room:join("ABC123", function() end))
+    complete(joinId, 200, {playerId="guest", token="guest-token"})
+    local stateId
+    for id, req in pairs(driver.pending) do if req.url:match("/rooms/ABC123$") then stateId=id end end
+    complete(stateId, 200, {players={{id="p1",host=true,ready=true},{id="guest",ready=true}}, allReady=true})
+    assert(room.role == "client" and room.hostId == "p1" and room.status == "lobby")
+    peer.pendingEvents={{type="gameplay",peerId="p1",packet={version=1,type="match_start",roomCode="ABC123"}}}
+    room:update(0)
+    assert(room.status == "playing")
+    local received=room:consumeGameplayEvents()
+    assert(#received == 1 and received[1].packet.type == "match_start")
+end)
 
 test("DataChannel not ready keeps lobby available for retry", function()
     local room, driver, peer, complete = fixture()
