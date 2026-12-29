@@ -24,7 +24,7 @@ function Adapter.new(native, iceServers)
     self.startDataChannels = function(players, localId) return Adapter.startDataChannels(self, players, localId) end
     self.onSignal = function(peerId, kind, payload) return Adapter.onSignal(self, peerId, kind, payload) end
     self.update = function(dt) return Adapter.update(self, dt) end
-    self.sendData = function(packet) return Adapter.sendData(self, packet) end
+    self.sendData = function(packet, peerId) return Adapter.sendData(self, packet, peerId) end
     self.consumeEvents = function() return Adapter.consumeEvents(self) end
     self.closeAll = function() return Adapter.closeAll(self) end
     return self
@@ -118,17 +118,20 @@ function Adapter.update(self, dt)
     end
 end
 
-function Adapter.sendData(self, packet)
+function Adapter.sendData(self, packet, targetPeerId)
     if self.closed then return nil, "transport_closed" end
+    if targetPeerId ~= nil and not self.peerIds[targetPeerId] then return nil, "unknown_peer" end
     local ok, encoded = pcall(Json.encode, packet)
     if not ok then return nil, "packet_encode_failed" end
     local sent = 0
     for peerId in pairs(self.peerIds) do
-        local accepted, err = self.native.sendData(peerId, encoded)
-        if accepted ~= true then return nil, err or "send_failed" end
-        sent = sent + 1
+        if (targetPeerId == nil or peerId == targetPeerId) and self.native.isOpen(peerId) then
+            local accepted, err = self.native.sendData(peerId, encoded)
+            if accepted ~= true then return nil, err or "send_failed" end
+            sent = sent + 1
+        end
     end
-    if sent == 0 then return nil, "no_datachannel_peers" end
+    if sent == 0 then return nil, targetPeerId and "datachannel_not_open" or "no_open_datachannels" end
     return true
 end
 
