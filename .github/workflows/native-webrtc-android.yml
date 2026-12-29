@@ -108,9 +108,10 @@ jobs:
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$APK" | grep 'android.permission.INTERNET'
           mkdir -p "$GITHUB_WORKSPACE/android-webrtc-artifact"
           cp "$APK" "$GITHUB_WORKSPACE/android-webrtc-artifact/stickman-p2p-android-arm64-debug.apk"
-          find love/build -type f -name 'libwebrtc_native.so' -print -exec file {} \\;
-          test "$(find love/build -type f -name 'libwebrtc_native.so' | wc -l)" -ge 1
-          find love/build -type f -name 'libwebrtc_native.so' -exec cp {} "$GITHUB_WORKSPACE/android-webrtc-artifact/" \\;
+          MODULE_SO="$(find love/build -type f -name 'libwebrtc_native.so' -print -quit)"
+          test -n "$MODULE_SO"
+          file "$MODULE_SO"
+          cp "$MODULE_SO" "$GITHUB_WORKSPACE/android-webrtc-artifact/"
       - uses: actions/upload-artifact@v4
         with:
           name: webrtc-native-android-arm64
