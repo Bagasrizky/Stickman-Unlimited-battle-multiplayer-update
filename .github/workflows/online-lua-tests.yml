@@ -6,6 +6,8 @@ on:
       - "online.lua"
       - "online_*.lua"
       - "native_http.lua"
+      - "online_json.lua"
+      - "online_android_http.lua"
       - "tests/online_*_spec.lua"
       - "tests/native_http_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
@@ -29,6 +31,7 @@ jobs:
           sudo apt-get install -y lua5.4
       - name: Run multiplayer module tests
         run: |
+          lua5.4 tests/online_json_spec.lua
           lua5.4 tests/online_protocol_spec.lua
           lua5.4 tests/online_signaling_spec.lua
           lua5.4 tests/online_room_spec.lua
