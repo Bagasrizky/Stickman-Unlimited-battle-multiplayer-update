@@ -27,6 +27,12 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `server/src/worker.js`: signaling-only room service.
 - `docs/`: integration boundaries, adapter contracts, the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`), the confirmed LÖVE 11.5 Android module packaging path (`docs/love_android_115_integration.md`), and the Android asynchronous HTTPS transport design (`docs/android_https_transport_design.md`).
 
+
+- `online_bootstrap.lua`: fail-closed Android composition root for the asynchronous HTTPS and native WebRTC adapters; requires a real deployed Worker URL.
+- `online_game_binding.lua`: callback-based host-authoritative session binding; the original game supplies its frame/input callbacks without coupling this module to LAN.
+- `docs/async_online_bootstrap.md`: runtime bootstrap contract.
+- `docs/original_game_online_binding.md`: exact callback and preservation contract for the original LÖVE game.
+
 ## Not yet implemented / not yet playable
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
 - A candidate native WebRTC binding exists but is not yet compiled, linked, or packaged for Android/desktop.
