@@ -1,10 +1,35 @@
-# Multiplayer implementation notes
+# Stickman Unlimited Battle — Online Multiplayer Work
+
+## Preservation boundary
+The original LAN transport in `network.lua` remains separate and must not be repurposed. Online mode must use a distinct mode value and must not alter existing gameplay, menus, settings, assets, or LAN behavior except for the smallest explicit menu/game hooks required later.
 
 ## Online architecture
-The game must keep the current UDP broadcast path exclusively for LAN. Online mode is a separate transport: room-code lobby and signaling over HTTPS, then direct WebRTC peer connections using STUN only. No TURN server is configured. The host remains authoritative for match simulation; if the host leaves, the room closes.
+- Room-code lobby: six-character code, maximum four players.
+- Cloudflare Worker coordinates room membership, ready state, and SDP/ICE signaling only.
+- Gameplay packets must travel directly over WebRTC DataChannels.
+- STUN only; no TURN or gameplay relay fallback. Some NAT/CGNAT/firewall combinations will prevent direct P2P.
+- Host-authoritative match simulation; host departure closes the room, with no host migration.
 
-## Signaling service
-The Cloudflare Worker in `server/src/worker.js` coordinates room creation, joining (four players maximum), ready state, and WebRTC offer/answer/ICE exchange. It does not relay game-state packets. Signaling messages are fetched by the intended peer through `/poll`.
+## Implemented source modules in this repository
+- `online.lua`: isolated online facade and lifecycle interface.
+- `online_signaling.lua`: HTTPS signaling client with injected HTTP transport.
+- `online_room.lua`: room orchestration, player/readiness refresh, signal dispatch, host start gate, and DataChannel send delegation.
+- `server/src/worker.js`: signaling-only room service.
+- `docs/`: integration boundaries and adapter contracts.
 
-## Known limitation and remaining integration
-STUN-only WebRTC cannot traverse every NAT, carrier-grade NAT, or firewall. A direct connection may fail on some networks; there is deliberately no relay fallback. The original game is LÖVE/Lua and uses LuaSocket UDP for LAN. LÖVE has no built-in WebRTC API, so an Android/desktop native WebRTC bridge plus Lua gameplay synchronization still must be implemented before this becomes playable online. Do not present the current backend as a completed game feature.
+## Not yet implemented / not yet playable
+- The original game ZIP and assets have not yet been committed into this repository.
+- No native Android or desktop WebRTC bridge is present.
+- No deployed signaling URL is configured in the game.
+- The new Lua modules are not yet wired into `menu.lua` or `main.lua`.
+- No online gameplay synchronization, APK, or playable multiplayer build exists yet.
+
+## Validation
+GitHub Actions currently runs the signaling Worker regression tests. That does not validate the Lua modules, native WebRTC bridge, or game integration. The original LAN implementation must remain unchanged and be regression-tested after integration.
+
+## Required next integration stages
+1. Package a real native WebRTC implementation for LÖVE Android and desktop.
+2. Supply an HTTPS/JSON transport and configure the deployed Worker endpoint.
+3. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
+4. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
+5. Build and test Android and desktop artifacts, then verify LAN still works.
