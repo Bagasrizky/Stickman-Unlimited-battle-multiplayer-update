@@ -98,7 +98,7 @@ void closePeer(Peer *peer) {
     if (!peer) return;
     if (peer->dc >= 0) {
         rtcClose(peer->dc);
-        rtcDeleteDataChannel(peer->dc);
+        rtcDelete(peer->dc);
         peer->dc = -1;
     }
     if (peer->pc >= 0) {
