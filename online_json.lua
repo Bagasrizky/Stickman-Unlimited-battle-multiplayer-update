@@ -2,6 +2,8 @@
 -- Small self-contained JSON codec for the Android native HTTPS bridge.
 -- Objects decode to tables; arrays decode to tables with integer keys.
 local Json = {}
+local ARRAY = {}
+Json.array = function(value) return setmetatable(value or {}, ARRAY) end
 Json.null = setmetatable({}, { __tostring = function() return "null" end })
 
 local function isArray(value)
@@ -11,6 +13,7 @@ local function isArray(value)
         count = count + 1
         if key > max then max = key end
     end
+    if count == 0 then return getmetatable(value) == ARRAY, 0 end
     return count == max, max
 end
 
@@ -116,8 +119,10 @@ function Json.decode(source)
         fail("unterminated_string")
     end
     local function parseNumber()
-        local token = source:match("^-?%d+%.?%d*[eE]?[+-]?%d*", pos)
-        if not token or token == "" or token:match("^-?0%d") or token:match("[%.eE][+-]?$") then
+        local token = source:sub(pos):match("^-?%d+%.?%d*[eE]?[+-]?%d*")
+        if not token or token == "" or token:match("^-?0%d")
+            or (token:find("%.") and not token:match("%.%d+"))
+            or (token:find("[eE]") and not token:match("[eE][+-]?%d+$")) then
             fail("invalid_number")
         end
         local value = tonumber(token)
@@ -127,7 +132,7 @@ function Json.decode(source)
     end
     local function parseArray()
         pos = pos + 1; skip()
-        local out = {}
+        local out = Json.array()
         if source:sub(pos, pos) == "]" then pos = pos + 1; return out end
         while true do
             out[#out + 1] = parseValue(); skip()
