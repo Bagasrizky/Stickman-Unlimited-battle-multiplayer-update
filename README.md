@@ -41,3 +41,13 @@ See `docs/uploaded_source_audit.md` for confirmed integration points and the pre
 4. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
 5. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
 6. Build and test Android and desktop artifacts, then verify LAN still works.
+
+
+## Android HTTPS bridge milestone
+
+A first JNI/Lua C bridge now exists under `native/android`:
+`Android.mk` builds the `native_http` module and `native_http.cpp`
+resolves the Java helper through the active Activity class loader. The bridge
+currently exposes a low-level JSON-string API; the Lua table/event conversion
+wrapper and a real LÖVE 11.5 Android build are still pending. This source has
+not yet been compiled or tested on Android.
