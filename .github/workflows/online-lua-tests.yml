@@ -22,4 +22,4 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y lua5.4
       - name: Run online protocol tests
-        run: lua5.4 tests/online_protocol_spec.lua
+        run: |\n          lua5.4 tests/online_protocol_spec.lua\n          lua5.4 tests/online_signaling_spec.lua
