@@ -12,16 +12,16 @@ end
 local function fixture()
     local driver = { pending = {}, cancelled = {} }
     function driver.start(id, method, url, body)
-        self.pending[id] = { method=method, url=url, body=body }
+        driver.pending[id] = { method=method, url=url, body=body }
         return true
     end
     function driver.poll()
-        local out = self.events or {}
-        self.events = {}
+        local out = driver.events or {}
+        driver.events = {}
         return out
     end
-    function driver.cancel(id) self.cancelled[#self.cancelled+1] = id; return true end
-    function driver.close() self.closed = true end
+    function driver.cancel(id) driver.cancelled[#driver.cancelled+1] = id; return true end
+    function driver.close() driver.closed = true end
     local client = Signaling.new("https://signal.example/", driver)
     local function respond(id, status, payload, err)
         driver.events = {{id=id, status=status or 200, payload=payload, error=err}}
@@ -30,8 +30,13 @@ local function fixture()
     return client, driver, respond
 end
 
-test("requires HTTPS base URL", function()
+test("requires HTTPS base URL and callbacks", function()
     assert(not pcall(Signaling.new, "http://signal.example", {}))
+    local client = fixture()
+    local id, err = client:createRoom()
+    assert(id == nil and err == "callback_required")
+    id, err = client:joinRoom("ABC123")
+    assert(id == nil and err == "callback_required")
 end)
 
 test("creates room asynchronously and stores host credentials", function()
