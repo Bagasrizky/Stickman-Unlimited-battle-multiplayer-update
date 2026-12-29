@@ -1,8 +1,8 @@
 LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 
-LOCAL_MODULE := native_http
-LOCAL_MODULE_FILENAME := native_http
+LOCAL_MODULE := native_http_c
+LOCAL_MODULE_FILENAME := native_http_c
 
 LOCAL_CPPFLAGS := -std=c++11 -fvisibility=hidden
 LOCAL_C_INCLUDES := \
