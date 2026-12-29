@@ -4,7 +4,7 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := native_http_c
 LOCAL_MODULE_FILENAME := native_http_c
 
-LOCAL_CPPFLAGS := -std=c++11 -fvisibility=hidden
+LOCAL_CPPFLAGS := -std=c++11
 LOCAL_C_INCLUDES := \
     $(LOCAL_PATH)/../../SDL2/include \
     $(LOCAL_PATH)/../../LuaJIT-2.1/src
