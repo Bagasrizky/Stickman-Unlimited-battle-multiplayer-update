@@ -1,12 +1,12 @@
 # Native WebRTC bridge implementation plan
 
-## Runtime target
+## Runtime target\n\nThe selected native dependency is pinned to libdatachannel v0.25.0; see `docs/libdatachannel_dependency.md` for the exact source and submodule revisions.
 
 The uploaded game is a LÖVE 11.5 Lua project. A normal `.love` archive cannot provide a WebRTC implementation by itself. The online room code therefore depends on a platform native module.
 
 LÖVE Android 11.4+ supports third-party Lua C modules embedded into a custom Android build. For Android, the native module must be compiled into the LÖVE Android application; relying on loading an arbitrary shared library from the game's writable data directory is not a safe packaging plan.
 
-## Required native module surface
+## Required native module surface\n\nA candidate implementation is now present in `native/webrtc/webrtc_native.cpp`; its Lua host-star adapter is `online_webrtc.lua`. See `native/webrtc/README.md` for the currently exposed methods and limits. It is source-only and has not yet been compiled or linked.
 
 The Lua-facing module must expose:
 
