@@ -10,7 +10,7 @@ The GitHub Actions workflow `.github/workflows/native-webrtc-android.yml`:
 
 1. Uses JDK 17 and Android NDK 25.2.9519653 from the LÖVE 11.5 Android tag.
 2. Builds static OpenSSL 3.0.15 for Android arm64.
-3. Builds pinned libdatachannel v0.25.0 and its pinned submodules for arm64-v8a, with media and WebSocket disabled.
+3. Builds pinned libdatachannel v0.25.0 and its pinned submodules for arm64-v8a, with media and WebSocket disabled. It applies the small tracked libc++ compatibility patch in `native/webrtc/patches/` to avoid an upstream braced-initializer ambiguity in `std::seed_seq` under Android libc++.
 4. Stages `webrtc_native.cpp`, headers, and static dependencies as a third-party Lua C module in `love/src/jni/lua-modules/webrtc_native`.
 5. Builds a signed debug APK using an isolated P2P smoke app, verifies that `libwebrtc_native.so` is packaged for `arm64-v8a`, and checks the APK retains Android internet permission.
 
