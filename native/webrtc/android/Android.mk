@@ -34,5 +34,5 @@ LOCAL_CPPFLAGS += -std=c++17 -fexceptions -frtti -DRTC_STATIC -DRTC_ENABLE_MEDIA
 LOCAL_C_INCLUDES += $(LOCAL_PATH)/include $(LOCAL_PATH)/luajit
 LOCAL_STATIC_LIBRARIES := webrtc_datachannel webrtc_usrsctp webrtc_juice webrtc_ssl webrtc_crypto
 LOCAL_SHARED_LIBRARIES := love
-LOCAL_LDLIBS += -llog -landroid -lz
+LOCAL_LDLIBS += -llog -landroid -lz -ldl -lm
 include $(BUILD_SHARED_LIBRARY)
