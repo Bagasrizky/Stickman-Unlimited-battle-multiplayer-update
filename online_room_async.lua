@@ -150,6 +150,7 @@ end
 
 function Room:update(dt)
     if self.closed then return end
+    if type(self.peer.update) == "function" then self.peer.update(dt) end
     self.signaling:update(dt)
     if self.status ~= "lobby" and self.status ~= "playing" then return end
     dt = math.max(0, math.min(tonumber(dt) or 0, 0.1))
