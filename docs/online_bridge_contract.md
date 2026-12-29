@@ -2,36 +2,42 @@
 
 ## Separation rule
 
-`network.lua` remains the original LAN implementation. `online.lua` is a separate facade and must never call, mutate, or alias `Net` state. The game must not translate `online` into `lan` or `client` mode.
+`network.lua` remains the original LAN implementation. Online room/signaling code is separate and must never call, mutate, or alias LAN state. The game must not translate `online` into `lan` or `client` mode.
 
-## Why a native bridge is required
+## Lua responsibilities
 
-The inspected source archive contains the LÖVE game Lua files and assets, but no Android Gradle project, desktop native build project, or WebRTC library. LÖVE 11.5 does not provide a built-in WebRTC peer-connection/DataChannel API. Therefore Lua-only code cannot honestly provide direct P2P gameplay. A platform bridge must be built and packaged before online play can be enabled.
+- `online_signaling.lua` performs HTTPS room/signaling requests to the Worker.
+- `online_room.lua` coordinates room state, readiness, SDP/ICE dispatch, peer synchronization, and DataChannel lifecycle.
+- `online.lua` is a legacy adapter facade and is not currently wired into the game. Do not mix its adapter contract with `online_room.lua`; future integration should select one public API and remove ambiguity before wiring menu/gameplay.
+- The native peer adapter is responsible only for direct WebRTC peer connections and DataChannels. It does not own room membership or send gameplay through HTTP.
 
-## Required adapter
+## Native peer adapter required by online_room.lua
 
-Call `require("online").attach(adapter)` from the platform bootstrap. The adapter is a Lua table backed by native Android/desktop code and provides:
+The object passed as `peerTransport` to `Room.new(baseUrl, httpTransport, peerTransport)` must provide:
 
 - `available() -> boolean`
-- `createRoom() -> { roomCode, playerId, players }`
-- `joinRoom(roomCode) -> { roomCode, playerId, players }`
-- `setReady(boolean) -> boolean`
-- `sendSignal(targetPlayerId, signal)` for SDP/ICE signaling only
-- `sendInput(input)` over an established WebRTC DataChannel (P2P gameplay only)
-- `poll() -> event[]`
-- `update(dt)`
-- `leave()`
+- `onSignal(fromPlayerId, type, payload) -> true | false, reason?` for offer/answer/ICE
+- `syncPeers(players, localPlayerId, role) -> true | false, reason?`
+- `startDataChannels(players, localPlayerId) -> true | false, reason?`
+- `sendData(packet) -> true | false, reason?` over established WebRTC DataChannels only
+- `closeAll()`
 
-Events accepted by the Lua facade: `players`, `ready`, `playing`, `host_left`, and `closed`.
+The HTTP transport passed as `httpTransport` must provide:
+
+- `request(method, absoluteHttpsUrl, body) -> success, statusCode, decodedJsonTable`
+
+All HTTP and ICE operations must be asynchronous or non-blocking from the LÖVE update/draw thread. If the bridge cannot guarantee this, it must queue work and return promptly.
 
 ## Network constraints
 
-- Signaling service handles room membership and SDP/ICE only.
-- Gameplay state/input must use WebRTC DataChannels directly between peers.
-- STUN-only means no TURN fallback. Symmetric NAT, CGNAT, and restrictive firewalls can prevent direct connection; report a clear connection failure rather than silently relaying traffic.
+- Signaling Worker handles room membership/readiness and SDP/ICE only.
+- Gameplay state/input must use WebRTC DataChannels directly between devices.
+- STUN only; no TURN or relay fallback.
+- Symmetric NAT, CGNAT, and restrictive firewalls can prevent direct connectivity; show a clear failure and allow retry.
 - Maximum room size is four players including host.
 - Host departure closes the room; no host migration.
+- Never require ZeroTier, Meshnet, VPN, or another networking app.
 
 ## Current status
 
-`online.lua` is a transport facade only. It deliberately reports that the native WebRTC bridge is unavailable until a real platform adapter is installed. This file is not a claim of playable online multiplayer. Existing game files and LAN behavior are not modified by this change.
+The Worker and Lua signaling/room orchestration modules exist. The native WebRTC peer adapter, in-game menu integration, authoritative gameplay synchronization, and packaged Android/desktop builds do not exist yet. The project is not yet playable online. Existing local and LAN code must remain unchanged.
