@@ -18,10 +18,16 @@ function NativeHttp.new(native, jsonCodec)
     assert(type(native.cancel) == "function", "native_http_c.cancel wajib tersedia")
     assert(type(native.close) == "function", "native_http_c.close wajib tersedia")
     assert(validCodec(jsonCodec), "JSON codec wajib menyediakan encode/decode")
-    return setmetatable({ native = native, json = jsonCodec, closed = false }, NativeHttp)
+    local self = setmetatable({ native = native, json = jsonCodec, closed = false }, NativeHttp)
+    -- Expose bound dot-call functions to match online_native_http_driver.lua.
+    self.start = function(id, method, url, body) return NativeHttp.start(self, id, method, url, body) end
+    self.poll = function() return NativeHttp.poll(self) end
+    self.cancel = function(id) return NativeHttp.cancel(self, id) end
+    self.close = function() return NativeHttp.close(self) end
+    return self
 end
 
-function NativeHttp:start(id, method, url, body)
+function NativeHttp.start(self, id, method, url, body)
     if self.closed then return false, "driver_closed" end
     if type(id) ~= "number" or id < 1 or id % 1 ~= 0 then return false, "invalid_request_id" end
     if method ~= "GET" and method ~= "POST" then return false, "unsupported_method" end
@@ -40,7 +46,7 @@ function NativeHttp:start(id, method, url, body)
     return true
 end
 
-function NativeHttp:poll()
+function NativeHttp.poll(self)
     if self.closed then return {} end
     local ok, raw, reason = pcall(self.native.poll)
     if not ok then error("native_poll_error") end
@@ -61,13 +67,13 @@ function NativeHttp:poll()
     return safe
 end
 
-function NativeHttp:cancel(id)
+function NativeHttp.cancel(self, id)
     if self.closed then return false end
     local ok, result = pcall(self.native.cancel, id)
     return ok and result == true
 end
 
-function NativeHttp:close()
+function NativeHttp.close(self)
     if self.closed then return end
     self.closed = true
     pcall(self.native.close)
