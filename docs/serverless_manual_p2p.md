@@ -20,7 +20,7 @@ A six-character room code cannot by itself connect two devices with absolutely n
 4. Host imports the answer. The DataChannel opens directly if both networks permit a direct path.
 5. Repeat per remote player, up to three clients. The host remains authoritative.
 
-The native bridge must expose an ICE-gathering-complete event (or equivalent API returning fully gathered SDP) before the UI offers a final copy action. If trickle ICE is used instead, the UI must support repeated export/import of ICE bundles until connected.
+The current native bridge emits trickle ICE candidates. The UI must therefore support repeated export/import rounds and show the number of pending signals; a single offer/answer exchange is not always enough.
 
 ## Connectivity limits
 - Without STUN, only directly reachable candidates are available; internet connections behind NAT/CGNAT will often fail.
@@ -29,4 +29,4 @@ The native bridge must expose an ICE-gathering-complete event (or equivalent API
 - The manual text exchange can be large and must not be displayed as a short room code.
 
 ## Current implementation status
-online_manual_signaling.lua provides the validated copy/paste envelope and delegates signaling messages to the existing WebRTC adapter. This is not yet a playable connection flow: the native WebRTC bridge still needs to be compiled and must expose offer/answer completion and ICE-gathering state; the game menu/lobby and snapshot application are still pending.
+online_manual_signaling.lua provides the validated copy/paste envelope, and online_p2p_bootstrap.lua composes it with the existing WebRTC adapter without HTTP. This is not yet a playable connection flow: the native WebRTC bridge still needs to be compiled and must expose offer/answer completion and ICE-gathering state; the game menu/lobby and snapshot application are still pending.
