@@ -62,10 +62,20 @@ public final class NativeHttp {
 
         try {
             JSONObject body = new JSONObject(bodyJson);
-            FutureTask<Void> task = new FutureTask<>(() -> {
+            FutureTask<Void> task = new FutureTask<Void>(() -> {
                 execute(id, method, urlText, body);
                 return null;
-            });
+            }) {
+                @Override public void run() {
+                    try {
+                        super.run();
+                    } finally {
+                        // A cancelled task that never entered execute() still
+                        // needs to release its cancellation marker.
+                        if (isCancelled()) CANCELLED.remove(id);
+                    }
+                }
+            };
             TASKS.put(id, task);
             try {
                 EXECUTOR.execute(task);
@@ -163,9 +173,9 @@ public final class NativeHttp {
     }
 
     public static synchronized boolean cancel(long id) {
-        CANCELLED.put(id, Boolean.TRUE);
         Future<?> future = TASKS.remove(id);
         HttpURLConnection connection = CONNECTIONS.remove(id);
+        if (future != null || connection != null) CANCELLED.put(id, Boolean.TRUE);
         if (connection != null) connection.disconnect();
         if (future != null) future.cancel(true);
 
