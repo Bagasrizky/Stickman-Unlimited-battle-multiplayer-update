@@ -36,11 +36,18 @@ local native2 = {
     cancel = function() return true end,
     close = function() end,
 }
-local wrapped2 = NativeHttp.new(native2, codec)
+local codec2 = {
+    encode = codec.encode,
+    decode = function(raw)
+        assert(raw:find('"id":11', 1, true))
+        return { { id = 11, status = 200, payload = { room = "ABC123" } } }
+    end,
+}
+local wrapped2 = NativeHttp.new(native2, codec2)
 local driver = Driver.new(wrapped2)
 assert(driver.start(11, "GET", "https://example.invalid/rooms/ABC123"))
 local driverEvents = driver.poll()
-assert(#driverEvents == 1 and driverEvents[1].id == 7 and driverEvents[1].payload.ok == true)
+assert(#driverEvents == 1 and driverEvents[1].id == 11 and driverEvents[1].payload.room == "ABC123")
 driver.close()
 
 local badNative = {
