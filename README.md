@@ -4,7 +4,7 @@
 The original LAN transport in `network.lua` remains separate and must not be repurposed. Online mode must use a distinct mode value and must not alter existing gameplay, menus, settings, assets, or LAN behavior except for the smallest explicit menu/game hooks required later.
 
 ## Online architecture
-- Room-code lobby: six-character code, maximum four players.
+- Manual-signaling lobby: host p1 plus up to three assigned client slots p2-p4; no short room code or rendezvous service.
 - No dedicated game server, Cloudflare Worker, VPN, ZeroTier, Tailscale, Meshnet, TURN, or gameplay relay.
 - WebRTC DataChannels carry gameplay directly between devices.
 - Signaling uses manual copy/paste offer/answer/ICE text bundles through an ordinary messaging app; a short room code alone cannot connect peers without a rendezvous service.
@@ -39,7 +39,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
 - A candidate native WebRTC binding exists but is not yet compiled, linked, or packaged for Android/desktop.
 - The legacy Worker signaling path is not part of the serverless design.
-- The new Lua modules are not yet wired into `menu.lua` or `main.lua`.
+- The stage-2 host/join/connect/lobby route is integrated in the assembled `.love` package; see `docs/original_game_online_lobby_integration.md`. The original game sources remain packaged separately rather than stored as top-level repository files.
 - The host-authoritative session layer is implemented and unit-tested, but it is not yet connected to the original game simulation. No APK or playable multiplayer build exists yet.
 
 ## Validation
@@ -50,10 +50,9 @@ See `docs/uploaded_source_audit.md` for confirmed integration points and the pre
 
 ## Required next integration stages
 1. Build and validate the candidate native WebRTC binding against the pinned libdatachannel dependency; see `docs/native_webrtc_c_api_mapping.md` and `docs/libdatachannel_dependency.md`.
-2. Wire the manual offer/answer/ICE copy-paste flow into a separate online lobby route in `menu.lua`; leave LAN screens untouched.
-3. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
-4. Complete snapshot application, connection timeouts, reconnect/leave handling, and packet-size tests.
-5. Build and test Android and desktop artifacts, then verify LAN still works.
+2. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
+3. Complete snapshot application, connection timeouts, reconnect/leave handling, and packet-size tests.
+4. Build and test Android and desktop artifacts, then verify LAN still works.
 
 
 ## Android HTTPS bridge milestone
@@ -70,3 +69,4 @@ tree or tested in an APK/device; this is not yet a verified runtime transport.
 ## Serverless manual signaling milestone
 
 online_manual_signaling.lua implements a bounded, versioned copy/paste envelope for WebRTC offer/answer/ICE messages. See docs/serverless_manual_p2p.md for the connection flow and unavoidable NAT limitations. This module is not yet wired to the menu or native bridge; no playable multiplayer build is claimed.
+\n\n## Stage-2 menu/lobby integration\n\nThe assembled stage-2 `.love` package contains the original game's separate serverless Multiplayer host/join/connect/lobby screens. Lua syntax, mocked P2P/manual-signaling tests, package integrity, and byte-for-byte LAN preservation checks passed. Actual device-to-device WebRTC remains unverified until `webrtc_native` is compiled and packaged. See `docs/original_game_online_lobby_integration.md`.\n
