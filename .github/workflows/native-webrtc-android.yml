@@ -27,7 +27,7 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-34 ndk;25.2.9519653 cmake;3.22.1"
+          packages: "platforms;android-34 build-tools;34.0.0 ndk;25.2.9519653 cmake;3.22.1"
       - name: Build static OpenSSL for Android arm64
         shell: bash
         run: |
@@ -101,6 +101,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: webrtc-native-android-arm64
-          path: android-webrtc-artifact/libwebrtc_native.so
+          path: |\n            android-webrtc-artifact/libwebrtc_native.so\n            android-webrtc-artifact/stickman-p2p-android-arm64-debug.apk
           if-no-files-found: error
           retention-days: 14
