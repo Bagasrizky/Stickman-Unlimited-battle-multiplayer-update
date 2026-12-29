@@ -123,7 +123,7 @@ public final class NativeHttp {
                 event.put("id", id);
                 event.put("status", 0);
                 event.put("error", safeError(ex));
-                COMPLETIONS.offer(event.toString());
+                publishCompletion(id, event.toString());
             } catch (JSONException ignored) { }
         } finally {
             if (connection != null) connection.disconnect();
