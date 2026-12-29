@@ -19,7 +19,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online_room_async.lua`: asynchronous room/lobby orchestration kept separate from the legacy room module and LAN code.
 - `online_room.lua`: room orchestration, player/readiness refresh, signal dispatch, host start gate, and DataChannel send delegation.
 - `server/src/worker.js`: signaling-only room service.
-- `docs/`: integration boundaries, adapter contracts, and the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`).
+- `docs/`: integration boundaries, adapter contracts, the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`), and the confirmed LÖVE 11.5 Android module packaging path (`docs/love_android_115_integration.md`).
 
 ## Not yet implemented / not yet playable
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
