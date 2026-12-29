@@ -8,23 +8,23 @@
 - Added `tests/native_module_smoke.lua` to verify module loading and the expected Lua API surface.
 - Kept the dependency pin at libdatachannel v0.25.0 and retained the STUN-only/no-relay policy.
 
-## Validation performed here
+## Validation performed
 
-- CMake parsed the project and identified the C/C++ toolchain.
-- CMake then stopped at the explicit dependency gate because this build environment has no libdatachannel headers/library.
-- This environment also has no LuaJIT headers/library and no Android NDK.
-- The container cannot resolve external hosts, so the pinned native dependencies and Android toolchain cannot be fetched here.
+- GitHub Actions now builds pinned libdatachannel v0.25.0 and the LuaJIT module for Linux x86_64.
+- The Linux native module load/API smoke test passes.
+- The Linux two-peer loopback test passes SDP/ICE routing, DataChannel open, payload delivery, and cleanup.
+- Android arm64 build automation has been added in `.github/workflows/native-webrtc-android.yml`, using LÖVE 11.5's NDK 25.2.9519653 and third-party module packaging path. Its result is tracked separately and must pass before Android compilation is called verified.
 
-Therefore **the C++ bridge has not been compiled**. The smoke test has not been run, and no `.so` or Android APK is produced by this stage. This is intentionally recorded as a blocked native-build gate rather than reported as a successful build.
+A passing Linux build is not an Android build. No Android APK or two-device runtime test is claimed by this stage.
 
 ## Remaining acceptance tests
 
-1. Build libdatachannel v0.25.0 and LuaJIT for the exact target ABI.
-2. Compile and load `webrtc_native` in the matching LÖVE runtime.
-3. Run the native module smoke test.
-4. Connect two devices on different networks using manual offer/answer/ICE exchange with STUN-only ICE.
+1. Pass the new Android arm64 native build workflow.
+2. Package the compiled module into a fused LÖVE 11.5 game APK.
+3. Install the APK on two Android devices and verify module loading and app lifecycle.
+4. Exchange manual offer/answer/ICE text between the two devices over different networks.
 5. Verify direct DataChannel open, bidirectional payload exchange, repeated close/rejoin, and no callback lifetime errors.
-6. Run the game protocol under combat load and verify snapshot size/latency.
-7. Integrate the resulting module into a matching LÖVE Android APK and validate lifecycle behavior on device.
+6. Run the game protocol under match load and verify snapshot size/latency.
+7. Confirm original singleplayer and LAN modes remain unchanged.
 
 A `.love` archive alone cannot carry an installable Android native library into the LÖVE APK. The game should not be described as online-playable until these gates pass.
