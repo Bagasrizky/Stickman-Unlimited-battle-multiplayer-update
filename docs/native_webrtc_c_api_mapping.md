@@ -89,4 +89,4 @@ The LÖVE Android documentation describes third-party Lua C modules in the Andro
 
 ## Current implementation status
 
-No native C/C++ bridge, pinned dependency revision, Android packaging project, desktop module, or HTTP transport state machine has been committed. This document records the verified API mapping and remaining engineering gates only.
+A candidate native C++ LuaJIT bridge is now committed at `native/webrtc/webrtc_native.cpp`, alongside the pinned dependency record and Lua adapter. The bridge has been source-reviewed against the pinned `rtc/rtc.h` API and its DataChannel deletion call uses the common `rtcDelete(id)` function. This is not a compile or runtime verification: no Android libdatachannel build, native smoke test, LÖVE module packaging, or APK/device validation has been completed. The HTTP signaling layer is implemented as a separate asynchronous Lua/native adapter, but its Android packaging and runtime behavior also remain unverified.
