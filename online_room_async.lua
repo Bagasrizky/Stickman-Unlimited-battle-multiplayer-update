@@ -143,11 +143,12 @@ function Room:_pollCycle()
         self.signaling:pollSignals(function(messages, signalErr)
             self.pollBusy = false
             if not messages then self:_fail(signalErr); return end
-            if not self:_processSignals(messages) then return end
+            -- Create peer handles from the fresh roster before applying offers/ICE.
             if type(self.peer.syncPeers) == "function" then
                 local ok, peerErr = self.peer.syncPeers(self.players, self.playerId, self.role)
-                if ok == false then self:_fail(peerErr or "Gagal menyinkronkan peer") end
+                if ok == false then self:_fail(peerErr or "Gagal menyinkronkan peer"); return end
             end
+            if not self:_processSignals(messages) then return end
         end)
     end)
 end
