@@ -20,6 +20,7 @@ The parent `Android.mk` includes module subdirectories. This is the LÖVE 11.5 p
 
 The upstream 11.5 tag README specifies:
 
+- LuaJIT source and headers are in `love/src/jni/LuaJIT-2.1/src` (a sibling of the `love` submodule, not inside it).
 - JDK 17.
 - Android SDK API 34.
 - Android NDK 25.2.9519653.
