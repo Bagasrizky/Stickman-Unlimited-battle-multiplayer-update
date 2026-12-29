@@ -16,6 +16,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -58,10 +59,19 @@ public final class NativeHttp {
 
         try {
             JSONObject body = new JSONObject(bodyJson);
-            Future<?> future = EXECUTOR.submit(() -> execute(id, method, urlText, body));
-            TASKS.put(id, future);
-            return true;
-        } catch (JSONException | java.util.concurrent.RejectedExecutionException ex) {
+            FutureTask<Void> task = new FutureTask<>(() -> {
+                execute(id, method, urlText, body);
+                return null;
+            });
+            TASKS.put(id, task);
+            try {
+                EXECUTOR.execute(task);
+                return true;
+            } catch (java.util.concurrent.RejectedExecutionException ex) {
+                TASKS.remove(id, task);
+                return false;
+            }
+        } catch (JSONException ex) {
             return false;
         }
     }
