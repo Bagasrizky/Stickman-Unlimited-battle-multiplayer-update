@@ -38,6 +38,14 @@ local accepted, answerCount = host:importFrom(answer, "p2")
 assert(accepted and answerCount == 1)
 assert(hostPeer.last.kind == "answer")
 assert(not host:importFrom(answer, "p3"))
+local invalidEnvelope = Json.encode({
+    protocol = "stickman-p2p-manual", version = 1, from = "p2", to = "p1",
+    signals = { { kind = "offer", payload = { sdp = string.rep("x", 196609) } } },
+})
+local invalid, invalidErr = host:importFrom(invalidEnvelope, "p2")
+assert(not invalid and invalidErr == "invalid_signal_entry")
+local badSignal = hostPeer.handler("p1", "offer", { sdp = "unexpected-self-signal" })
+assert(badSignal == false)
 
 local nativePeers = {}
 package.preload.webrtc_native = function()
@@ -67,6 +75,15 @@ assert(P2P.syncPeers({
     { id = "p1", host = true }, { id = "p2" }, { id = "p3" }, { id = "p4" },
 }, "p1", "host"))
 assert(nativePeers.p2 and nativePeers.p3 and nativePeers.p4)
+local tooMany, tooManyErr = P2P.syncPeers({
+    { id = "p1", host = true }, { id = "p2" }, { id = "p3" },
+    { id = "p4" }, { id = "p5" },
+}, "p1", "host")
+assert(not tooMany and tooManyErr == "invalid_peer_roster")
+local duplicate, duplicateErr = P2P.syncPeers({
+    { id = "p1", host = true }, { id = "p2" }, { id = "p2" },
+}, "p1", "host")
+assert(not duplicate and duplicateErr == "invalid_peer_roster")
 nativePeers.p2.open = true
 assert(P2P.send({ protocol = "lobby-test", type = "ping" }, "p2"))
 assert(nativePeers.p2.lastData)
