@@ -81,3 +81,60 @@ test("host leaving closes the room", async () => {
   const state = await json(await room.fetch(new Request("https://room/state")));
   assert.equal(state.status, 410);
 });
+
+test("enforces the four-player room limit", async () => {
+  const room = makeRoom();
+  await post(room, "/create", { code: "AB23CD" });
+  const guests = [];
+  for (let i = 0; i < 3; i++) guests.push(await json(await post(room, "/join", {})));
+  assert.deepEqual(guests.map(x => x.status), [201, 201, 201]);
+  const fifth = await json(await post(room, "/join", {}));
+  assert.equal(fifth.status, 409);
+  assert.equal(fifth.body.error, "room_full");
+});
+
+test("a guest leaving removes only that guest and their queued signals", async () => {
+  const room = makeRoom();
+  const host = (await json(await post(room, "/create", { code: "AB23CD" }))).body;
+  const guest = (await json(await post(room, "/join", {}))).body;
+  await post(room, "/signal", {
+    token: host.token, to: guest.playerId, type: "offer", payload: { sdp: "pending" }
+  });
+  const left = await json(await post(room, "/leave", { token: guest.token }));
+  assert.equal(left.body.left, true);
+  const state = await json(await room.fetch(new Request("https://room/state")));
+  assert.deepEqual(state.body.players.map(p => p.id), [host.playerId]);
+  const stale = await json(await post(room, "/poll", { token: host.token }));
+  assert.equal(stale.body.messages.length, 0);
+});
+
+test("rejects unsupported signal types and unknown peers", async () => {
+  const room = makeRoom();
+  const host = (await json(await post(room, "/create", { code: "AB23CD" }))).body;
+  const guest = (await json(await post(room, "/join", {}))).body;
+  const unsupported = await json(await post(room, "/signal", {
+    token: host.token, to: guest.playerId, type: "gameplay", payload: { input: 1 }
+  }));
+  assert.equal(unsupported.status, 400);
+  const unknown = await json(await post(room, "/signal", {
+    token: host.token, to: "p99", type: "offer", payload: { sdp: "x" }
+  }));
+  assert.equal(unknown.status, 404);
+});
+
+test("bounds the signaling queue", async () => {
+  const room = makeRoom();
+  const host = (await json(await post(room, "/create", { code: "AB23CD" }))).body;
+  const guest = (await json(await post(room, "/join", {}))).body;
+  for (let i = 0; i < 128; i++) {
+    const accepted = await json(await post(room, "/signal", {
+      token: host.token, to: guest.playerId, type: "ice", payload: { candidate: String(i) }
+    }));
+    assert.equal(accepted.status, 200);
+  }
+  const overflow = await json(await post(room, "/signal", {
+    token: host.token, to: guest.playerId, type: "ice", payload: { candidate: "overflow" }
+  }));
+  assert.equal(overflow.status, 429);
+  assert.equal(overflow.body.error, "signal_queue_full");
+});
