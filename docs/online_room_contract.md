@@ -17,13 +17,14 @@
 
 The platform bridge must expose:
 - `available() -> boolean`
+- `setSignalHandler(callback)`: register a callback that the native bridge invokes for locally generated offer/answer/ICE, with target room player ID and payload.
 - `onSignal(fromPlayerId, "offer"|"answer"|"ice", payload)`
 - `syncPeers(players, localPlayerId, role)`
 - `startDataChannels(players, localPlayerId)`
 - `sendData(packet)`
 - `closeAll()`
 
-The adapter must implement WebRTC peer connections and DataChannels. It must not use TURN, a gameplay relay, or the signaling HTTP service for match packets. Direct P2P can fail on restrictive NAT/CGNAT; the game should show an actionable connection error.
+The adapter must implement WebRTC peer connections and DataChannels. The callback registered through `setSignalHandler` must forward local SDP/ICE through the room signaling client; the bridge must never send SDP/ICE directly over the gameplay DataChannel. It must not use TURN, a gameplay relay, or the signaling HTTP service for match packets. Direct P2P can fail on restrictive NAT/CGNAT; the game should show an actionable connection error.
 
 ## Current limitation
 
