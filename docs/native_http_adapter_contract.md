@@ -2,27 +2,34 @@
 
 ## Lua boundary
 
-`online_native_http_driver.lua` adapts the platform module to the `online_http_queue.lua` driver interface. The native module is supplied by platform bootstrap; this adapter does not load arbitrary binaries or perform network I/O.
+`online_native_http_driver.lua` adapts a platform module to
+`online_http_queue.lua`. The Android implementation is provided by
+`native/android`, `native_http.lua`, `online_json.lua`, and
+`online_android_http.lua`.
 
-The native module must expose:
+The driver contract is:
 
 - `start(id, method, absoluteHttpsUrl, bodyTableOrNil) -> true | false, reason`
 - `poll() -> event[]`
 - `cancel(id) -> boolean`
 - `close() -> nil`
 
-A completion event is `{ id = 1, status = 200, payload = { decodedJson = true } }` or `{ id = 1, status = 0, error = "network_error" }`.
+A completion event is `{ id = 1, status = 200, payload = { ... } }` or
+`{ id = 1, status = 0, error = "network_error" }`.
 
-## Native implementation requirements
+## Android implementation
 
-1. `start` only validates, copies, and enqueues the request, then returns promptly. DNS, TLS, upload, download, and JSON parsing must not block the LÖVE thread.
-2. Accept HTTPS only. Verify TLS certificates and hostnames; never disable certificate validation.
-3. Serialize request bodies as JSON and decode response JSON into a Lua-compatible table before publishing completion events.
-4. Bound request body, response body, header, and queued-event sizes. Reject oversized responses before unbounded allocation.
-5. `poll` drains a bounded batch of completed events and never waits for network activity.
-6. `cancel` is safe for unknown/already-completed IDs. `close` cancels outstanding work and stops native workers without calling Lua from worker threads.
-7. Native worker threads own buffers until completion has been copied into the event queue. No Lua API calls from worker threads.
+The Java worker runs HTTPS operations away from the LÖVE thread. It requires
+HTTPS, uses Android's default TLS certificate/hostname verification, disables
+redirects, bounds request/response bodies and outstanding operations, and
+publishes JSON completion records for Lua-thread polling. The C++ JNI bridge
+resolves the helper through the active Activity class loader. The JSON codec
+and Lua wrapper convert between the native JSON-string API and the queue's
+table API.
 
-## Status
+## Verification status
 
-The Lua adapter and fake-native contract tests are implemented. No native Android or desktop HTTPS module is present yet. This adapter alone cannot contact the signaling Worker. `online_signaling.lua` and `online_room.lua` remain synchronous and have not been migrated to async state machines; no game integration has occurred.
+The Lua codec/wrapper/driver/queue tests run in GitHub Actions. The Android
+Java and C++ sources have not yet been compiled against a pinned LÖVE 11.5
+tree or verified in an APK/device. Do not treat the native bridge as
+production-ready until that build and runtime validation passes.
