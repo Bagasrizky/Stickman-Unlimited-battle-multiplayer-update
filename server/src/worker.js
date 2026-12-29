@@ -69,7 +69,7 @@ export class Room {
         code: input.code,
         host: "p1",
         nextPlayer: 2,
-        players: [{ id: "p1", auth: token, ready: false }],
+        players: [{ id: "p1", auth: token, ready: true }],
         signals: [],
         created: Date.now(),
         lastActivity: Date.now()
