@@ -44,6 +44,7 @@ public final class NativeHttp {
     );
     private static final ConcurrentHashMap<Long, Future<?>> TASKS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<Long, HttpURLConnection> CONNECTIONS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Long, Boolean> CANCELLED = new ConcurrentHashMap<>();
     private static final ConcurrentLinkedQueue<String> COMPLETIONS = new ConcurrentLinkedQueue<>();
     private static final AtomicBoolean CLOSED = new AtomicBoolean(false);
 
@@ -51,6 +52,7 @@ public final class NativeHttp {
 
     public static synchronized boolean start(long id, String method, String urlText, String bodyJson) {
         if (CLOSED.get() || id < 1 || TASKS.containsKey(id)) return false;
+        CANCELLED.remove(id);
         if (!("GET".equals(method) || "POST".equals(method))) return false;
         if (urlText == null) return false;
         if (bodyJson == null) bodyJson = "{}";
@@ -114,7 +116,7 @@ public final class NativeHttp {
             event.put("id", id);
             event.put("status", status);
             event.put("payload", payload);
-            COMPLETIONS.offer(event.toString());
+            publishCompletion(id, event.toString());
         } catch (Exception ex) {
             JSONObject event = new JSONObject();
             try {
@@ -128,6 +130,10 @@ public final class NativeHttp {
             CONNECTIONS.remove(id);
             TASKS.remove(id);
         }
+    }
+
+    private static synchronized void publishCompletion(long id, String event) {
+        if (!CLOSED.get() && !CANCELLED.containsKey(id)) COMPLETIONS.offer(event);
     }
 
     private static byte[] readBounded(InputStream input, int limit) throws IOException {
@@ -157,6 +163,7 @@ public final class NativeHttp {
     }
 
     public static synchronized boolean cancel(long id) {
+        CANCELLED.put(id, Boolean.TRUE);
         Future<?> future = TASKS.remove(id);
         HttpURLConnection connection = CONNECTIONS.remove(id);
         if (connection != null) connection.disconnect();
@@ -196,6 +203,7 @@ public final class NativeHttp {
         CONNECTIONS.clear();
         for (Future<?> future : TASKS.values()) future.cancel(true);
         TASKS.clear();
+        CANCELLED.clear();
         EXECUTOR.shutdownNow();
         COMPLETIONS.clear();
     }
