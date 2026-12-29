@@ -36,11 +36,4 @@ gameplay events for the room/game loop.
 
 ## Build status
 
-This source has not yet been compiled or linked. The exact pinned upstream
-revision and submodule commits are in `docs/libdatachannel_dependency.md`.
-The libdatachannel static library and its transitive native dependencies must
-be built for each Android ABI before this module can be linked into the
-LÖVE 11.5 third-party Lua module directory. No Android.mk is provided yet
-because the required static-library outputs and Android TLS dependency have
-not been built and verified. Do not treat this as a working WebRTC transport
-until native smoke tests and an APK/device test pass.
+Build scaffolding is now present in `CMakeLists.txt`, `build.sh`, and `BUILDING.md`. It expects an already-built libdatachannel v0.25.0 and LuaJIT for the exact target ABI. The native source has still not been compiled or linked: this repository does not include the native dependency outputs, LuaJIT development files, or an Android NDK build tree. The smoke test in `tests/native_module_smoke.lua` verifies only module loading and API shape. Do not treat this as a working WebRTC transport until the native build, live peer exchange, and APK/device tests pass.
