@@ -14,7 +14,10 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online.lua`: isolated online facade and lifecycle interface.
 - `online_signaling.lua`: HTTPS signaling client with injected HTTP transport.
 - `online_http_queue.lua`: asynchronous request/completion queue; native driver work is started without blocking and Lua callbacks are dispatched from the main-thread update.
-- `online_native_http_driver.lua`: strict adapter for a future platform-native HTTPS module; validates its API and forwards requests without a blocking fallback. It is an adapter only, not the native HTTPS implementation.
+- `online_native_http_driver.lua`: strict adapter for the platform-native HTTPS module.
+- `online_json.lua`: self-contained JSON codec for the Android native bridge.
+- `online_android_http.lua`: Android bootstrap joining the JNI module, Lua wrapper, and asynchronous HTTP driver.
+- `native/android/`: candidate Java/JNI HTTPS implementation with bounded asynchronous requests and TLS verification.
 - `online_signaling_async.lua`: callback-based signaling client using the HTTP completion queue; the original synchronous signaling client remains available and unchanged.
 - `online_room_async.lua`: asynchronous room/lobby orchestration kept separate from the legacy room module and LAN code.
 - `online_room.lua`: room orchestration, player/readiness refresh, signal dispatch, host start gate, and DataChannel send delegation.
@@ -35,7 +38,7 @@ GitHub Actions has separate regression suites for the signaling Worker and Lua o
 See `docs/uploaded_source_audit.md` for confirmed integration points and the preservation boundary based on the re-uploaded original source. In particular, `network.lua` is excluded from planned changes.
 
 ## Required next integration stages
-1. Implement and package the real native Android/desktop HTTPS module behind `online_native_http_driver.lua`; validate it on target devices before switching the game facade to the asynchronous room modules.
+1. Compile the candidate Android HTTPS module against the pinned LÖVE 11.5 source tree and validate it on target devices before switching the game facade to the asynchronous room modules.
 2. Pin and build a real native WebRTC implementation for LÖVE Android and desktop; see `docs/native_webrtc_c_api_mapping.md` for the verified C API mapping and lifecycle constraints.
 3. Migrate room/signaling operations to asynchronous request/completion state machines and configure the deployed Worker endpoint.
 4. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
@@ -45,9 +48,10 @@ See `docs/uploaded_source_audit.md` for confirmed integration points and the pre
 
 ## Android HTTPS bridge milestone
 
-A first JNI/Lua C bridge now exists under `native/android`:
-`Android.mk` builds the `native_http` module and `native_http.cpp`
-resolves the Java helper through the active Activity class loader. The bridge
-currently exposes a low-level JSON-string API; the Lua table/event conversion
-wrapper and a real LÖVE 11.5 Android build are still pending. This source has
-not yet been compiled or tested on Android.
+A candidate JNI/Lua C + Java HTTPS transport now exists under `native/android`.
+The native module is named `native_http_c` to avoid colliding with the Lua
+`native_http.lua` wrapper. `online_json.lua` supplies the JSON codec and
+`online_android_http.lua` constructs the asynchronous driver. Lua tests pass
+in GitHub Actions (including the JSON codec and wrapper/driver integration).
+The Java/C++ sources have not been compiled against the exact LÖVE 11.5 Android
+tree or tested in an APK/device; this is not yet a verified runtime transport.
