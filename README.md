@@ -13,6 +13,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 ## Implemented source modules in this repository
 - `online.lua`: isolated online facade and lifecycle interface.
 - `online_signaling.lua`: HTTPS signaling client with injected HTTP transport.
+- `online_http_queue.lua`: asynchronous request/completion queue; native driver work is started without blocking and Lua callbacks are dispatched from the main-thread update.
 - `online_room.lua`: room orchestration, player/readiness refresh, signal dispatch, host start gate, and DataChannel send delegation.
 - `server/src/worker.js`: signaling-only room service.
 - `docs/`: integration boundaries, adapter contracts, and the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`).
@@ -31,8 +32,9 @@ GitHub Actions has separate regression suites for the signaling Worker and Lua o
 See `docs/uploaded_source_audit.md` for confirmed integration points and the preservation boundary based on the re-uploaded original source. In particular, `network.lua` is excluded from planned changes.
 
 ## Required next integration stages
-1. Pin and build a real native WebRTC implementation for LÖVE Android and desktop; see `docs/native_webrtc_c_api_mapping.md` for the verified C API mapping and lifecycle constraints.
-2. Implement a non-blocking HTTPS/JSON transport state machine and configure the deployed Worker endpoint. The current Lua request path is synchronous and must not be connected to a blocking HTTP implementation.
-3. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
-4. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
-5. Build and test Android and desktop artifacts, then verify LAN still works.
+1. Implement and validate the native asynchronous HTTPS driver required by `online_http_queue.lua`.
+2. Pin and build a real native WebRTC implementation for LÖVE Android and desktop; see `docs/native_webrtc_c_api_mapping.md` for the verified C API mapping and lifecycle constraints.
+3. Migrate room/signaling operations to asynchronous request/completion state machines and configure the deployed Worker endpoint.
+4. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
+5. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
+6. Build and test Android and desktop artifacts, then verify LAN still works.
