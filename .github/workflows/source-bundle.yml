@@ -1,0 +1,33 @@
+name: Source bundle
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/async-online-facade
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "online_*.lua"
+      - "native/webrtc/**"
+      - "tests/**"
+      - ".github/workflows/source-bundle.yml"
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/async-online-facade
+      - name: Create source archive
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=Stickman-Unlimited-Battle/ HEAD -o dist/Stickman-Unlimited-Battle-source.zip
+          sha256sum dist/Stickman-Unlimited-Battle-source.zip > dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stickman-unlimited-battle-source
+          path: |
+            dist/Stickman-Unlimited-Battle-source.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
