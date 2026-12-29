@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Room } from "../src/worker.js";
+import Worker, { Room } from "../src/worker.js";
 
 function makeRoom() {
   const values = new Map();
@@ -137,4 +137,39 @@ test("bounds the signaling queue", async () => {
   }));
   assert.equal(overflow.status, 429);
   assert.equal(overflow.body.error, "signal_queue_full");
+});
+
+
+test("public Worker routes create, join, state, and authenticated ready", async () => {
+  const rooms = new Map();
+  const env = {
+    ROOMS: {
+      idFromName: name => name,
+      get: id => {
+        if (!rooms.has(id)) rooms.set(id, makeRoom());
+        const room = rooms.get(id);
+        return { fetch: request => room.fetch(request) };
+      }
+    }
+  };
+  const call = (method, path, body) => Worker.fetch(new Request("https://signal.example" + path, {
+    method,
+    headers: body === undefined ? {} : { "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  }), env);
+
+  const created = await json(await call("POST", "/rooms", {}));
+  assert.equal(created.status, 201);
+  assert.match(created.body.code, /^[A-Z0-9]{6}$/);
+  const code = created.body.code;
+  const joined = await json(await call("POST", "/rooms/" + code + "/join", {}));
+  assert.equal(joined.status, 201);
+  const ready = await json(await call("POST", "/rooms/" + code + "/ready", {
+    token: joined.body.token, ready: true
+  }));
+  assert.equal(ready.status, 200);
+  assert.equal(ready.body.allReady, true);
+  const state = await json(await call("GET", "/rooms/" + code));
+  assert.equal(state.status, 200);
+  assert.equal(state.body.players.length, 2);
 });
