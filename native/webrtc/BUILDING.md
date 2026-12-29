@@ -2,7 +2,7 @@
 
 ## Automated Linux build
 
-The workflow `.github/workflows/native-webrtc-linux.yml` builds the pinned libdatachannel v0.25.0 source (including its submodules), compiles `webrtc_native.so` against the Ubuntu LuaJIT development ABI, verifies that the module loads, and uploads the Linux x86_64 module as a short-lived workflow artifact.
+The workflow `.github/workflows/native-webrtc-linux.yml` builds the pinned libdatachannel v0.25.0 source (including its submodules), compiles `webrtc_native.so` against the Ubuntu LuaJIT development ABI, verifies that the module loads, runs a two-peer loopback exchange (offer/answer/ICE, DataChannel open, payload delivery, and cleanup), and uploads the Linux x86_64 module as a short-lived workflow artifact.
 
 This is a real native compile gate, but it is **not an Android build** and does not prove that the Android LÖVE runtime can load the module.
 
