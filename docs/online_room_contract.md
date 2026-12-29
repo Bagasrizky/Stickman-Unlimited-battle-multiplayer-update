@@ -1,0 +1,29 @@
+# Room orchestration contract
+
+`online_room.lua` coordinates the existing signaling client and a native peer transport. It is separate from the LAN `Net` object.
+
+## Responsibilities
+
+- Create or join a signaling room.
+- Refresh room membership and readiness.
+- Deliver incoming SDP/ICE messages to the native peer adapter.
+- Ask the adapter to establish direct peer connections.
+- Permit host match start only when 2–4 players are present and the signaling service reports all players ready.
+- Send gameplay packets only through the native WebRTC DataChannel adapter.
+- Close peer connections and leave the room cleanly.
+
+## Native peer adapter contract
+
+The platform bridge must expose:
+- `available() -> boolean`
+- `onSignal(fromPlayerId, "offer"|"answer"|"ice", payload)`
+- `syncPeers(players, localPlayerId, role)`
+- `startDataChannels(players, localPlayerId)`
+- `sendData(packet)`
+- `closeAll()`
+
+The adapter must implement WebRTC peer connections and DataChannels. It must not use TURN, a gameplay relay, or the signaling HTTP service for match packets. Direct P2P can fail on restrictive NAT/CGNAT; the game should show an actionable connection error.
+
+## Current limitation
+
+This module is orchestration code, not a native WebRTC implementation. It has not yet been connected to the original menu/game loop. The signaling endpoint must also be deployed and configured before room creation can work.
