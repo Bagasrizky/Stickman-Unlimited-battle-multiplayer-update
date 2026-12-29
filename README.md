@@ -25,7 +25,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - No online gameplay synchronization, APK, or playable multiplayer build exists yet.
 
 ## Validation
-GitHub Actions currently runs the signaling Worker regression tests. That does not validate the Lua modules, native WebRTC bridge, or game integration. The original LAN implementation must remain unchanged and be regression-tested after integration.
+GitHub Actions has separate regression suites for the signaling Worker and Lua online modules (protocol, signaling client, and room orchestration). The Lua suite was just expanded with room lifecycle tests; its latest run still needs confirmation. These tests do not validate the native WebRTC bridge or game integration. The original LAN implementation must remain unchanged and be regression-tested after integration.
 
 ## Required next integration stages
 1. Package a real native WebRTC implementation for LÖVE Android and desktop.
