@@ -22,7 +22,7 @@ jobs:
       - name: Install build tools and LuaJIT
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential pkg-config libssl-dev libluajit-5.1-dev
+          sudo apt-get install -y cmake ninja-build build-essential pkg-config libssl-dev libluajit-5.1-dev luajit
       - name: Build pinned libdatachannel
         run: |
           git clone --filter=blob:none --recurse-submodules --shallow-submodules --branch v0.25.0 https://github.com/paullouisageneau/libdatachannel.git "$RUNNER_TEMP/libdatachannel"
@@ -44,6 +44,7 @@ jobs:
       - name: Verify exported module
         run: |
           test -f native/webrtc/dist/webrtc_native.so
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/libdatachannel-install/lib:${LD_LIBRARY_PATH:-}"
           ldd native/webrtc/dist/webrtc_native.so
           luajit -e 'package.cpath = "native/webrtc/dist/?.so;" .. package.cpath; local m = require("webrtc_native"); assert(m.available()); for _, k in ipairs({"setSignalHandler","createPeer","onSignal","pollEvents","sendData","isOpen","closePeer","closeAll"}) do assert(type(m[k]) == "function", k) end; m.closeAll(); print("native module load/API smoke test passed")'
       - uses: actions/upload-artifact@v4
