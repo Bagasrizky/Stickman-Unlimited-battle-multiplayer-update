@@ -47,6 +47,7 @@ function Signaling:_auth(body)
 end
 
 function Signaling:createRoom(callback)
+    if type(callback) ~= "function" then return nil, "callback_required" end
     if self.roomCode then return nil, "already_in_room" end
     return self:_request("POST", "/rooms", {}, function(result, err, status)
         if not result then callback(nil, err, status); return end
@@ -61,6 +62,7 @@ function Signaling:createRoom(callback)
 end
 
 function Signaling:joinRoom(code, callback)
+    if type(callback) ~= "function" then return nil, "callback_required" end
     if self.roomCode then return nil, "already_in_room" end
     code = type(code) == "string" and code:upper() or ""
     if not validCode(code) then return nil, "invalid_room_code" end
