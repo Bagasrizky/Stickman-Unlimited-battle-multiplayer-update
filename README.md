@@ -17,6 +17,8 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online_native_http_driver.lua`: strict adapter for the platform-native HTTPS module.
 - `online_json.lua`: self-contained JSON codec for the Android native bridge.
 - `online_android_http.lua`: Android bootstrap joining the JNI module, Lua wrapper, and asynchronous HTTP driver.
+- `online_webrtc.lua`: Lua adapter for host-star WebRTC DataChannels.
+- `native/webrtc/webrtc_native.cpp`: candidate libdatachannel C API binding; native build and runtime verification are still pending.
 - `native/android/`: candidate Java/JNI HTTPS implementation with bounded asynchronous requests and TLS verification.
 - `online_signaling_async.lua`: callback-based signaling client using the HTTP completion queue; the original synchronous signaling client remains available and unchanged.
 - `online_room_async.lua`: asynchronous room/lobby orchestration kept separate from the legacy room module and LAN code.
@@ -26,7 +28,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 
 ## Not yet implemented / not yet playable
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
-- No native Android or desktop WebRTC bridge is present.
+- A candidate native WebRTC binding exists but is not yet compiled, linked, or packaged for Android/desktop.
 - No deployed signaling URL is configured in the game.
 - The new Lua modules are not yet wired into `menu.lua` or `main.lua`.
 - No online gameplay synchronization, APK, or playable multiplayer build exists yet.
@@ -39,7 +41,7 @@ See `docs/uploaded_source_audit.md` for confirmed integration points and the pre
 
 ## Required next integration stages
 1. Compile the candidate Android HTTPS module against the pinned LÖVE 11.5 source tree and validate it on target devices before switching the game facade to the asynchronous room modules.
-2. Pin and build a real native WebRTC implementation for LÖVE Android and desktop; see `docs/native_webrtc_c_api_mapping.md` for the verified C API mapping and lifecycle constraints.
+2. Build and validate the candidate native WebRTC binding against the pinned libdatachannel dependency; see `docs/native_webrtc_c_api_mapping.md` and `docs/libdatachannel_dependency.md`.
 3. Migrate room/signaling operations to asynchronous request/completion state machines and configure the deployed Worker endpoint.
 4. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
 5. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
