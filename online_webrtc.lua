@@ -141,8 +141,7 @@ end
 function Adapter.closeAll(self)
     if self.closed then return end
     self.peerIds, self.events = {}, {}
-    self.hostId, self.localId, self.role, self.signalHandler = nil, nil, nil, nil
-    self.native.setSignalHandler(nil)
+    self.hostId, self.localId, self.role = nil, nil, nil
     self.native.closeAll()
 end
 
