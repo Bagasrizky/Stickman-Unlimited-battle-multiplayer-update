@@ -55,6 +55,35 @@ Do not unlock the Multiplayer menu card until all of these are true:
 5. The gameplay protocol tests pass.
 6. The online game-loop integration is complete and tested without changing LAN behavior.
 
+
+## Selected native WebRTC dependency
+
+Implementation target: **libdatachannel** (C++17 with its C API), subject to the build/ABI validation below.
+
+Reasons:
+- It implements WebRTC DataChannels and exposes C bindings, which gives the Lua module a stable C-facing integration boundary.
+- Its upstream project lists Android and desktop operating systems among supported platforms.
+- Its ICE stack supports STUN; the game will configure only STUN URLs and will not configure TURN.
+- The project is MPL-2.0 from version 0.18 onward. Keep the upstream license and notices with distributed builds and pin an exact reviewed release/commit before vendoring or compiling it.
+
+Native adapter design:
+- Wrap the C API in a small C++17 module loaded by Lua as `webrtc_native`.
+- Maintain one peer-connection record per remote player ID and one DataChannel per peer.
+- Convert libdatachannel callbacks into a thread-safe event queue. Lua drains that queue from `pollEvents()`; callbacks must never enter Lua from native worker threads.
+- Map local descriptions and ICE candidates to the existing `setSignalHandler` callback. Incoming offer/answer/ICE values are passed to the corresponding peer connection.
+- Reject unknown peer IDs, malformed signal payloads, duplicate peer creation, and sends on channels that are not open.
+- Disable media-track support in this game build; only DataChannels are required.
+- Do not enable TURN or any fallback relay. A failed direct ICE connection must surface a clear error.
+
+Build validation still required:
+1. Pin and record the exact libdatachannel release and its submodule revisions.
+2. Build a minimal native smoke test for Android arm64-v8a first, then add other Android ABIs only when verified.
+3. Build and test desktop modules separately; a shared Lua API does not imply binary portability.
+4. Verify C API callback ownership/lifetime, close behavior, and thread-safety under repeated room joins/leaves.
+5. Confirm the LÖVE 11.5 Android module build layout against the exact checked-out source tree before adding the module.
+
+This dependency selection is an implementation decision, not evidence that the native bridge is already built or working.
+
 ## Current status
 
 This document is an implementation plan, not a native WebRTC implementation. The native dependency, platform builds, Android packaging project, desktop binaries, and real-device connection tests are not present in the repository yet.
