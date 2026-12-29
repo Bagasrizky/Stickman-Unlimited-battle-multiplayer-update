@@ -99,7 +99,17 @@ export class Room {
 
     if (path === "/join") {
       if (room.players.length >= 4) return reply({ error: "room_full" }, 409);
-      const id = "p" + room.nextPlayer++;
+      // Reuse the first free slot in the supported p1..p4 range.
+      // A monotonically increasing counter could otherwise assign p5 after
+      // someone leaves, while the Lua protocol only accepts player IDs 1..4.
+      const occupied = new Set(room.players.map(player => player.id));
+      let slot = null;
+      for (let n = 2; n <= 4; n++) {
+        const candidate = "p" + n;
+        if (!occupied.has(candidate)) { slot = candidate; break; }
+      }
+      if (!slot) return reply({ error: "room_full" }, 409);
+      const id = slot;
       const token = randomHex();
       room.players.push({ id, auth: token, ready: false });
       await this.write(room);
