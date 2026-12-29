@@ -15,7 +15,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online_signaling.lua`: HTTPS signaling client with injected HTTP transport.
 - `online_room.lua`: room orchestration, player/readiness refresh, signal dispatch, host start gate, and DataChannel send delegation.
 - `server/src/worker.js`: signaling-only room service.
-- `docs/`: integration boundaries and adapter contracts.
+- `docs/`: integration boundaries, adapter contracts, and the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`).
 
 ## Not yet implemented / not yet playable
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
@@ -25,14 +25,14 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - No online gameplay synchronization, APK, or playable multiplayer build exists yet.
 
 ## Validation
-GitHub Actions has separate regression suites for the signaling Worker and Lua online modules (protocol, signaling client, and room orchestration). The Lua suite (protocol, signaling client, and room orchestration) passed in GitHub Actions run `52436183972` for commit `ddcb0608aa8e5dc2199464aabc5b9374c6757831`. These tests do not validate the native WebRTC bridge or game integration. The original LAN implementation must remain unchanged and be regression-tested after integration.
+GitHub Actions has separate regression suites for the signaling Worker and Lua online modules (protocol, signaling client, and room orchestration). The Lua suite covering protocol, signaling client, room orchestration, and facade passed in GitHub Actions runs `52436630599`, `52436642908`, and `52436650885`. These tests do not validate the native WebRTC bridge or game integration. The original LAN implementation must remain unchanged and be regression-tested after integration.
 
 ## Original source audit
 See `docs/uploaded_source_audit.md` for confirmed integration points and the preservation boundary based on the re-uploaded original source. In particular, `network.lua` is excluded from planned changes.
 
 ## Required next integration stages
-1. Package a real native WebRTC implementation for LÖVE Android and desktop.
-2. Supply an HTTPS/JSON transport and configure the deployed Worker endpoint.
+1. Pin and build a real native WebRTC implementation for LÖVE Android and desktop; see `docs/native_webrtc_c_api_mapping.md` for the verified C API mapping and lifecycle constraints.
+2. Implement a non-blocking HTTPS/JSON transport state machine and configure the deployed Worker endpoint. The current Lua request path is synchronous and must not be connected to a blocking HTTP implementation.
 3. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
 4. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
 5. Build and test Android and desktop artifacts, then verify LAN still works.
