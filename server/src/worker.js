@@ -18,7 +18,7 @@ export default {
     if (request.method === "POST" && url.pathname === "/rooms") {
       const code = roomCode();
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-      const result = await stub.fetch("https://room/create", { method: "POST" });
+      const result = await stub.fetch("https://room/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) });
       return new Response(result.body, { status: result.status, headers: result.headers });
     }
     const m = url.pathname.match(/^\/rooms\/([A-Z0-9]{6})(?:\/(join|ready|signal|poll|leave))?$/);
@@ -39,7 +39,7 @@ export class Room {
       const auth = randomHex();
       const room = { host: "p1", players: [{ id: "p1", auth, ready: false }], signals: [], created: Date.now() };
       await this.write(room);
-      return reply({ code: this.state.id.toString(), playerId: "p1", token: auth, maxPlayers: 4 }, 201);
+      return reply({ code, playerId: "p1", token: auth, maxPlayers: 4 }, 201);
     }
     const room = await this.read();
     if (!room) return reply({ error: "room_closed" }, 410);
