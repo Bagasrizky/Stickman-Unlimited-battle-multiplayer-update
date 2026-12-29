@@ -20,7 +20,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online_android_http.lua`: Android bootstrap joining the JNI module, Lua wrapper, and asynchronous HTTP driver.
 - `online_webrtc.lua`: Lua adapter for host-star WebRTC DataChannels.
 - `online_game_session.lua`: host-authoritative input validation and snapshot exchange adapter, designed to connect through minimal callbacks to the existing game simulation.
-- `native/webrtc/webrtc_native.cpp`: candidate libdatachannel C API binding; native build and runtime verification are still pending.
+- `native/webrtc/webrtc_native.cpp`: libdatachannel C API binding; the Linux x86_64 module compiles, loads, and passes a two-peer loopback DataChannel test in CI. Android arm64 build automation has been added and is a separate in-progress gate.
 - `native/android/`: candidate Java/JNI HTTPS implementation with bounded asynchronous requests and TLS verification.
 - `online_signaling_async.lua`: callback-based signaling client using the HTTP completion queue; the original synchronous signaling client remains available and unchanged.
 - `online_room_async.lua`: asynchronous room/lobby orchestration kept separate from the legacy room module and LAN code.
@@ -37,7 +37,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 
 ## Not yet implemented / not yet playable
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
-- A candidate native WebRTC binding exists but is not yet compiled, linked, or packaged for Android/desktop.
+- The native WebRTC binding is compiled and loopback-tested for Linux x86_64 in CI; Android arm64 compilation/packaging and Android device runtime validation remain pending.
 - The legacy Worker signaling path is not part of the serverless design.
 - The stage-2 host/join/connect/lobby route is integrated in the assembled `.love` package; see `docs/original_game_online_lobby_integration.md`. The original game sources remain packaged separately rather than stored as top-level repository files.
 - The host-authoritative session layer is implemented and unit-tested, but it is not yet connected to the original game simulation. No APK or playable multiplayer build exists yet.
@@ -78,4 +78,4 @@ The stage-3 `.love` package now contains a distinct host-authoritative `online` 
 
 ## Stage-4 native build scaffold
 
-Added `native/webrtc/CMakeLists.txt`, `native/webrtc/build.sh`, `native/webrtc/BUILDING.md`, and `tests/native_module_smoke.lua` to define the LuaJIT/libdatachannel module build and its first smoke-test gate. This is build scaffolding only: the current environment lacks libdatachannel, LuaJIT development files, and the Android NDK, so no native binary was compiled and no Android APK or playable online build is claimed. See `docs/stage4_native_build_scaffold.md` for exact validation status and remaining acceptance tests.
+Added `native/webrtc/CMakeLists.txt`, `native/webrtc/build.sh`, `native/webrtc/BUILDING.md`, and `tests/native_module_smoke.lua` to define the LuaJIT/libdatachannel module build and its first smoke-test gate. Linux native compilation and two-peer loopback testing are now verified by GitHub Actions. The Android arm64 build workflow is added but remains a separate CI gate; no Android APK or playable online build is claimed until it passes and two-device testing succeeds. See `docs/stage4_native_build_scaffold.md` for exact validation status and remaining acceptance tests.
