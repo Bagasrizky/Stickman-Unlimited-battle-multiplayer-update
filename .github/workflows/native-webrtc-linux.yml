@@ -46,7 +46,9 @@ jobs:
           test -f native/webrtc/dist/webrtc_native.so
           export LD_LIBRARY_PATH="$RUNNER_TEMP/libdatachannel-install/lib:${LD_LIBRARY_PATH:-}"
           ldd native/webrtc/dist/webrtc_native.so
-          luajit -e 'package.cpath = "native/webrtc/dist/?.so;" .. package.cpath; local m = require("webrtc_native"); assert(m.available()); for _, k in ipairs({"setSignalHandler","createPeer","onSignal","pollEvents","sendData","isOpen","closePeer","closeAll"}) do assert(type(m[k]) == "function", k) end; m.closeAll(); print("native module load/API smoke test passed")'
+          export LUA_PATH="native/webrtc/tests/?.lua;;"
+          luajit -e 'package.cpath = "native/webrtc/dist/?.so;" .. package.cpath; dofile("native/webrtc/tests/native_module_smoke.lua")'
+          luajit -e 'package.cpath = "native/webrtc/dist/?.so;" .. package.cpath; dofile("native/webrtc/tests/native_loopback_smoke.lua")'
       - uses: actions/upload-artifact@v4
         with:
           name: webrtc-native-linux-x86_64
