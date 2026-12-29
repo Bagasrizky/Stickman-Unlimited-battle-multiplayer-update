@@ -36,13 +36,14 @@ std::mutex peersMutex, eventsMutex;
 std::unordered_map<std::string, std::unique_ptr<Peer>> peers;
 std::deque<Event> events;
 size_t queuedBytes = 0;
+size_t droppedEvents = 0;
 int signalHandlerRef = LUA_NOREF;
 
 void enqueue(Event event) {
     event.bytes = event.kind.size() + event.peer.size() + event.signalType.size()
         + event.a.size() + event.b.size();
     std::lock_guard<std::mutex> lock(eventsMutex);
-    if (events.size() >= MAX_EVENTS || queuedBytes + event.bytes > MAX_QUEUED_BYTES) return;
+    if (events.size() >= MAX_EVENTS || queuedBytes + event.bytes > MAX_QUEUED_BYTES) { ++droppedEvents; return; }
     queuedBytes += event.bytes;
     events.emplace_back(std::move(event));
 }
@@ -238,8 +239,20 @@ int l_pollEvents(lua_State *L) {
             events.pop_front();
         }
     }
+    size_t dropped = 0;
+    {
+        std::lock_guard<std::mutex> lock(eventsMutex);
+        dropped = droppedEvents;
+        droppedEvents = 0;
+    }
     lua_newtable(L);
     int out = 1;
+    if (dropped > 0) {
+        lua_newtable(L);
+        lua_pushliteral(L, "overflow"); lua_setfield(L, -2, "type");
+        lua_pushnumber(L, static_cast<lua_Number>(dropped)); lua_setfield(L, -2, "dropped");
+        lua_rawseti(L, -2, out++);
+    }
     for (const Event &event : batch) {
         if (event.kind == "signal" && signalHandlerRef != LUA_NOREF) {
             lua_rawgeti(L, LUA_REGISTRYINDEX, signalHandlerRef);
@@ -316,7 +329,7 @@ int l_closeAll(lua_State *L) {
     for (auto &entry : removed) closePeer(entry.second.get());
     {
         std::lock_guard<std::mutex> lock(eventsMutex);
-        events.clear(); queuedBytes = 0;
+        events.clear(); queuedBytes = 0; droppedEvents = 0;
     }
     return 0;
 }
