@@ -1,31 +1,32 @@
-# Android native HTTP Lua wrapper
+# Android native HTTP Lua stack
 
-`native_http_c` is the low-level Lua C module. Its `start` accepts a JSON
-string and its `poll` returns a JSON array string. The room/HTTP queue uses
-Lua tables, so load `native_http.lua` as the conversion boundary:
+The Android transport stack is composed of:
+
+- `native/android/native_http.cpp`: JNI/Lua C module exported as `native_http_c`.
+- `native/android/src/java/org/love2d/nativehttp/NativeHttp.java`: bounded asynchronous HTTPS worker.
+- `native_http.lua`: JSON-string/table adapter.
+- `online_json.lua`: self-contained JSON codec used by the adapter.
+- `online_android_http.lua`: Android bootstrap returning the dot-call driver
+  expected by `online_http_queue.lua`.
+
+The bootstrap is loaded only by Android-specific game initialization:
 
 ```lua
-local cModule = require("native_http_c")
-local NativeHttp = require("native_http")
-local jsonCodec = require("your_vendored_json_module")
-local native = NativeHttp.new(cModule, jsonCodec)
-local Driver = require("online_native_http_driver")
-local driver = Driver.new(native)
+local httpDriver = require("online_android_http").new()
+local room = require("online_room_async").new(SIGNALING_BASE_URL, httpDriver, peerTransport)
 ```
 
-The codec contract is deliberately small: `encode(value) -> string` and
-`decode(string) -> Lua value`. Supply the JSON codec already used by the
-game/package; this repository does not silently assume that LÖVE ships a
-JSON module. GET requests encode an empty object when no body is supplied.
+Do not load this bootstrap on desktop or unsupported platforms. Those builds
+must provide their own native HTTP driver or report online mode unavailable.
 
-The wrapper validates the native response as an event array and validates
-each event ID before exposing it to the async HTTP queue. It does not perform
-network I/O itself.
+The native worker accepts HTTPS only, retains platform TLS verification,
+disables redirects, bounds request and response sizes, limits in-flight work,
+and returns completion events for Lua-thread polling. It does not invoke Lua
+from worker threads.
 
 ## Verification boundary
 
-The wrapper has a fake-native unit test. It has not been compiled into the
-LÖVE Android module and does not establish that JNI, Java HTTPS, or Android
-packaging works on a device. A real game bootstrap must provide a JSON codec
-and load this wrapper only on Android; other platforms need their own native
-driver or must report the transport as unavailable.
+GitHub Actions covers JSON codec, wrapper, adapter, queue, and async room
+unit tests. It does not compile the JNI/C++ or Java sources. No LÖVE 11.5
+Android build, APK, emulator run, or physical-device test has yet verified
+the native transport.
