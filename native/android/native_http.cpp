@@ -26,10 +26,11 @@ static bool resolveHelper(JNIEnv **outEnv) {
     jobject activity = static_cast<jobject>(SDL_AndroidGetActivity());
     if (!activity) return false;
     jclass activityClass = env->GetObjectClass(activity);
-    jmethodID getClassLoader = activityClass
-        ? env->GetMethodID(activityClass, "getClassLoader", "()Ljava/lang/ClassLoader;")
+    jclass classClass = activityClass ? env->GetObjectClass(activityClass) : nullptr;
+    jmethodID getClassLoader = classClass
+        ? env->GetMethodID(classClass, "getClassLoader", "()Ljava/lang/ClassLoader;")
         : nullptr;
-    jobject loader = getClassLoader ? env->CallObjectMethod(activity, getClassLoader) : nullptr;
+    jobject loader = getClassLoader ? env->CallObjectMethod(activityClass, getClassLoader) : nullptr;
     clearException(env);
 
     jclass loaderClass = loader ? env->GetObjectClass(loader) : nullptr;
@@ -61,6 +62,7 @@ static bool resolveHelper(JNIEnv **outEnv) {
     if (localClass) env->DeleteLocalRef(localClass);
     if (loaderClass) env->DeleteLocalRef(loaderClass);
     if (loader) env->DeleteLocalRef(loader);
+    if (classClass) env->DeleteLocalRef(classClass);
     if (activityClass) env->DeleteLocalRef(activityClass);
     env->DeleteLocalRef(activity);
 
@@ -185,6 +187,6 @@ static const luaL_Reg functions[] = {
 }
 
 extern "C" int luaopen_native_http_c(lua_State *L) {
-    luaL_newlib(L, functions);
+    luaL_register(L, "native_http_c", functions);
     return 1;
 }
