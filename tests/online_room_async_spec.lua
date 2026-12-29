@@ -85,6 +85,26 @@ test("ready state and start gate are asynchronous and host-authoritative", funct
     assert(room:sendGameplay({seq=1}))
 end)
 
+
+test("DataChannel not ready keeps lobby available for retry", function()
+    local room, driver, peer, complete = fixture()
+    local createId = assert(room:create(function() end))
+    complete(createId, 201, {code="ABC123", playerId="host", token="secret"})
+    local stateId
+    for id, req in pairs(driver.pending) do if req.url:match("/rooms/ABC123$") then stateId=id end end
+    complete(stateId, 200, {players={{id="host",ready=true},{id="guest",ready=true}}, allReady=true})
+    local attempts = 0
+    peer.startDataChannels = function()
+        attempts = attempts + 1
+        if attempts == 1 then return false, "datachannel_not_ready" end
+        return true
+    end
+    local started, err = room:startMatch()
+    assert(started == nil and err == "datachannel_not_ready")
+    assert(room.status == "lobby")
+    assert(room:startMatch() == true and room.status == "playing")
+end)
+
 test("leave closes peers and clears local room state", function()
     local room, driver, peer, complete = fixture()
     local createId = assert(room:create(function() end))
