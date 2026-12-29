@@ -44,9 +44,9 @@ function P2P.isOpen(peerId)
     return ok and value == true
 end
 
-function P2P.send(packet)
+function P2P.send(packet, peerId)
     if not adapter then return nil, 'not_configured' end
-    return adapter:sendData(packet)
+    return adapter:sendData(packet, peerId)
 end
 
 function P2P.consumeEvents()
