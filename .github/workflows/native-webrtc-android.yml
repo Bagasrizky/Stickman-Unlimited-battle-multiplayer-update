@@ -78,7 +78,7 @@ jobs:
           cp native/webrtc/webrtc_native.cpp "$MODULE/webrtc_native.cpp"
           cp native/webrtc/android/Android.mk "$MODULE/Android.mk"
           cp -R "$RUNNER_TEMP/libdatachannel-install/include/rtc" "$MODULE/include/rtc"
-          LUA_HEADER="$(find "$RUNNER_TEMP/love-android/love/src/jni/love" -type f -name lua.h -print -quit)"
+          LUA_HEADER="$(find "$RUNNER_TEMP/love-android/love/src/jni/LuaJIT-2.1" -type f -name lua.h -print -quit)"
           test -n "$LUA_HEADER"
           LUA_DIR="$(dirname "$LUA_HEADER")"
           for header in lua.h luaconf.h lauxlib.h lualib.h; do
