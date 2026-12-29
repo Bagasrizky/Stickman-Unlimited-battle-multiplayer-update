@@ -70,3 +70,7 @@ tree or tested in an APK/device; this is not yet a verified runtime transport.
 
 online_manual_signaling.lua implements a bounded, versioned copy/paste envelope for WebRTC offer/answer/ICE messages. See docs/serverless_manual_p2p.md for the connection flow and unavoidable NAT limitations. This module is not yet wired to the menu or native bridge; no playable multiplayer build is claimed.
 \n\n## Stage-2 menu/lobby integration\n\nThe assembled stage-2 `.love` package contains the original game's separate serverless Multiplayer host/join/connect/lobby screens. Lua syntax, mocked P2P/manual-signaling tests, package integrity, and byte-for-byte LAN preservation checks passed. Actual device-to-device WebRTC remains unverified until `webrtc_native` is compiled and packaged. See `docs/original_game_online_lobby_integration.md`.\n
+
+## Stage-3 gameplay integration
+
+The stage-3 `.love` package now contains a distinct host-authoritative `online` simulation path and render-only `online_client` path. Clients send movement/skill/action inputs; the host runs the original simulation and sends frame snapshots with map metadata. `network.lua` remains byte-identical. Lua syntax and archive integrity checks passed. The native WebRTC module is still not compiled, so real online play is not yet verified. See `docs/stage3_host_authoritative_gameplay.md`.
