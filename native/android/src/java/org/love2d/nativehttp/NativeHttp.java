@@ -52,10 +52,11 @@ public final class NativeHttp {
     public static synchronized boolean start(long id, String method, String urlText, String bodyJson) {
         if (CLOSED.get() || id < 1 || TASKS.containsKey(id)) return false;
         if (!("GET".equals(method) || "POST".equals(method))) return false;
-        if (urlText == null || bodyJson == null) return false;
+        if (urlText == null) return false;
+        if (bodyJson == null) bodyJson = "{}";
         if (!urlText.regionMatches(true, 0, "https://", 0, 8)) return false;
         if (bodyJson.getBytes(StandardCharsets.UTF_8).length > MAX_REQUEST_BYTES) return false;
-        if (TASKS.size() >= MAX_PENDING) return false;
+        if (TASKS.size() + COMPLETIONS.size() >= MAX_PENDING) return false;
 
         try {
             JSONObject body = new JSONObject(bodyJson);
@@ -155,16 +156,25 @@ public final class NativeHttp {
         return "network_error";
     }
 
-    public static boolean cancel(long id) {
+    public static synchronized boolean cancel(long id) {
         Future<?> future = TASKS.remove(id);
         HttpURLConnection connection = CONNECTIONS.remove(id);
         if (connection != null) connection.disconnect();
         if (future != null) future.cancel(true);
+
+        // Remove a completion that raced with cancellation.
+        for (String encoded : COMPLETIONS) {
+            try {
+                if (new JSONObject(encoded).optLong("id", -1) == id) {
+                    COMPLETIONS.remove(encoded);
+                }
+            } catch (JSONException ignored) { }
+        }
         return future != null || connection != null;
     }
 
     /** Returns a JSON array of completion objects; called only by the Lua thread. */
-    public static String poll() {
+    public static synchronized String poll() {
         ArrayList<String> events = new ArrayList<>();
         String item;
         while (events.size() < 32 && (item = COMPLETIONS.poll()) != null) {
