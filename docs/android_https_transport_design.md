@@ -87,4 +87,20 @@ Do not log authorization tokens, room credentials, or complete request/response 
 
 ## Status
 
-A first Android Java worker implementation now exists at `native/android/src/java/org/love2d/nativehttp/NativeHttp.java`, with its source-root marker at `native/android/java.txt`. It provides bounded asynchronous HTTPS requests, a JSON completion queue, and cancellation suppression. It is not yet a working Lua native module: the JNI/Lua C bridge, `Android.mk`, JSON-to-Lua conversion, and integration into a pinned LÖVE 11.5 Android tree are still missing. No Android build or device test has been performed. The Lua fake-driver tests do not prove native HTTPS functionality.
+A first Android Java worker implementation now exists at `native/android/src/java/org/love2d/nativehttp/NativeHttp.java`, with its source-root marker at `native/android/java.txt`. It provides bounded asynchronous HTTPS requests, a JSON completion queue, and cancellation suppression. It is not yet a working Lua native module: the JNI/Lua C bridge, `Android.mk`, JSON-to-Lua conversion, and integration into a pinned LÖVE 11.5 Android tree are still missing. No Android NDK build or device test has been performed. The new C++ bridge has not been compiled against the pinned LÖVE 11.5 tree. The Lua fake-driver tests do not prove native HTTPS functionality.
+
+
+## JNI bridge milestone (source only)
+
+The current bridge uses SDL2's `SDL_AndroidGetJNIEnv` and
+`SDL_AndroidGetActivity`, then obtains the Activity's class loader and loads
+`org.love2d.nativehttp.NativeHttp`. This avoids relying on `FindClass` for an
+application class. The module is named `native_http` to match the LÖVE 11.5
+third-party module folder-name requirement and uses LuaJIT 5.1's
+`luaL_register` entry point.
+
+The bridge's low-level API accepts a JSON string for the body and returns the
+completion queue as a JSON string. A Lua wrapper must still encode request
+tables and decode completion events before it can be passed to
+`online_native_http_driver.lua`. No compilation or runtime verification has
+been performed.
