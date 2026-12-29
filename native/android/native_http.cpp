@@ -186,7 +186,7 @@ static const luaL_Reg functions[] = {
 };
 }
 
-extern "C" int luaopen_native_http_c(lua_State *L) {
+extern "C" int luaopen_native_http(lua_State *L) {
     luaL_register(L, "native_http_c", functions);
     return 1;
 }
