@@ -90,6 +90,31 @@ end)
 
 
 
+
+test("syncs peer roster before applying incoming WebRTC offer", function()
+    local room, driver, peer, complete = fixture()
+    local joinId = assert(room:join("ABC123", function() end))
+    complete(joinId, 200, {playerId="p2", token="guest-token"})
+    local initialState
+    for id, req in pairs(driver.pending) do if req.url:match("/rooms/ABC123$") then initialState=id end end
+    complete(initialState, 200, {players={{id="p1",host=true},{id="p2"}}, allReady=false})
+    peer.onSignal = function(from, kind, payload)
+        assert(peer.synced > 0, "peer must exist before incoming offer is applied")
+        peer.signals[#peer.signals+1] = {from=from,kind=kind,payload=payload}
+        return true
+    end
+    room:update(0.4)
+    local statePoll
+    for id, req in pairs(driver.pending) do if req.url:match("/rooms/ABC123$") then statePoll=id end end
+    assert(statePoll)
+    complete(statePoll, 200, {players={{id="p1",host=true},{id="p2"}},allReady=false})
+    local signalPoll
+    for id, req in pairs(driver.pending) do if req.url:match("/poll$") then signalPoll=id end end
+    assert(signalPoll)
+    complete(signalPoll, 200, {messages={{from="p1",type="offer",payload={sdp="v=0"}}}})
+    assert(#peer.signals == 1 and peer.signals[1].kind == "offer")
+end)
+
 test("client enters playing only after host match-start DataChannel packet", function()
     local room, driver, peer, complete = fixture()
     local joinId = assert(room:join("ABC123", function() end))
