@@ -29,7 +29,8 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `docs/`: integration boundaries, adapter contracts, the verified libdatachannel C API mapping (`docs/native_webrtc_c_api_mapping.md`), the confirmed LÖVE 11.5 Android module packaging path (`docs/love_android_115_integration.md`), and the Android asynchronous HTTPS transport design (`docs/android_https_transport_design.md`).
 
 
-- `online_bootstrap.lua`: fail-closed Android composition root for the asynchronous HTTPS and native WebRTC adapters; requires a real deployed Worker URL.
+- `online_bootstrap.lua`: legacy HTTPS/Worker composition root, not used by the serverless P2P path.
+- `online_p2p_bootstrap.lua`: direct WebRTC bootstrap with no HTTP/signaling backend; defaults to no STUN server.
 - `online_game_binding.lua`: callback-based host-authoritative session binding; the original game supplies its frame/input callbacks without coupling this module to LAN.
 - `docs/async_online_bootstrap.md`: runtime bootstrap contract.
 - `docs/original_game_online_binding.md`: exact callback and preservation contract for the original LÖVE game.
@@ -37,7 +38,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 ## Not yet implemented / not yet playable
 - The original game ZIP and assets are still maintained separately; the re-uploaded original archive has now been inspected and documented in `docs/uploaded_source_audit.md`.
 - A candidate native WebRTC binding exists but is not yet compiled, linked, or packaged for Android/desktop.
-- No deployed signaling URL is configured in the game.
+- The legacy Worker signaling path is not part of the serverless design.
 - The new Lua modules are not yet wired into `menu.lua` or `main.lua`.
 - The host-authoritative session layer is implemented and unit-tested, but it is not yet connected to the original game simulation. No APK or playable multiplayer build exists yet.
 
@@ -48,12 +49,11 @@ GitHub Actions has separate regression suites for the signaling Worker and Lua o
 See `docs/uploaded_source_audit.md` for confirmed integration points and the preservation boundary based on the re-uploaded original source. In particular, `network.lua` is excluded from planned changes.
 
 ## Required next integration stages
-1. Compile the candidate Android HTTPS module against the pinned LÖVE 11.5 source tree and validate it on target devices before switching the game facade to the asynchronous room modules.
-2. Build and validate the candidate native WebRTC binding against the pinned libdatachannel dependency; see `docs/native_webrtc_c_api_mapping.md` and `docs/libdatachannel_dependency.md`.
-3. Migrate room/signaling operations to asynchronous request/completion state machines and configure the deployed Worker endpoint.
-4. Integrate a separate online lobby route into `menu.lua` with minimal changes; leave LAN screens untouched.
-5. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
-6. Build and test Android and desktop artifacts, then verify LAN still works.
+1. Build and validate the candidate native WebRTC binding against the pinned libdatachannel dependency; see `docs/native_webrtc_c_api_mapping.md` and `docs/libdatachannel_dependency.md`.
+2. Wire the manual offer/answer/ICE copy-paste flow into a separate online lobby route in `menu.lua`; leave LAN screens untouched.
+3. Add a separate `config.mode == "online"` gameplay path in `main.lua` and synchronize authoritative game state over DataChannels.
+4. Complete snapshot application, connection timeouts, reconnect/leave handling, and packet-size tests.
+5. Build and test Android and desktop artifacts, then verify LAN still works.
 
 
 ## Android HTTPS bridge milestone
