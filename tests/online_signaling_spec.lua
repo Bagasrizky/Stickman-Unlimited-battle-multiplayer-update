@@ -94,7 +94,7 @@ test("rejects invalid targets, signal types, and room codes", function()
     assert(client:joinRoom("AB23CD"))
     assert(select(2, client:sendSignal("p2", "offer", {})) == "invalid_target")
     assert(select(2, client:sendSignal("p1", "gameplay", {})) == "invalid_signal_type")
-    assert(select(2, client:joinRoom("bad")) == "invalid_room_code")
+    local fresh = Signaling.new("https://signal.example", transport)\n    assert(select(2, fresh:joinRoom("bad")) == "invalid_room_code")
 end)
 
 io.write("All online signaling tests passed.\n")
