@@ -146,9 +146,13 @@ public final class NativeHttp {
 
     private static String safeError(Exception ex) {
         String message = ex.getMessage();
-        if (message == null || message.isEmpty()) return "network_error";
-        // Avoid returning URL/query strings or request contents in diagnostics.
-        return message.length() > 96 ? message.substring(0, 96) : message;
+        if ("https_required".equals(message)
+            || "response_too_large".equals(message)
+            || "invalid_json_response".equals(message)) {
+            return message;
+        }
+        // Never expose exception messages which may contain URLs or query data.
+        return "network_error";
     }
 
     public static boolean cancel(long id) {
