@@ -7,12 +7,15 @@ on:
       - "online_*.lua"
       - "native_http.lua"
       - "tests/online_*_spec.lua"
+      - "tests/native_http_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
   pull_request:
     paths:
       - "online.lua"
       - "online_*.lua"
+      - "native_http.lua"
       - "tests/online_*_spec.lua"
+      - "tests/native_http_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
 
 jobs:
