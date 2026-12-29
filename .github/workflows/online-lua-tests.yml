@@ -48,4 +48,5 @@ jobs:
           lua5.4 tests/online_signaling_async_spec.lua
           lua5.4 tests/online_room_async_spec.lua
           lua5.4 tests/online_webrtc_spec.lua
+          lua5.4 tests/test_serverless_p2p.lua
           lua5.4 tests/online_game_session_spec.lua
