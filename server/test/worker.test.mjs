@@ -148,7 +148,7 @@ test("public Worker routes create, join, state, and authenticated ready", async 
       get: id => {
         if (!rooms.has(id)) rooms.set(id, makeRoom());
         const room = rooms.get(id);
-        return { fetch: request => room.fetch(request) };
+        return { fetch: (input, init) => room.fetch(input instanceof Request ? input : new Request(input, init)) };
       }
     }
   };
