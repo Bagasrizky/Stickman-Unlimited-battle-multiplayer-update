@@ -1,23 +1,21 @@
-name: Online Lua protocol tests
+name: Online Lua multiplayer tests
 
 on:
   push:
     paths:
-      - "online_protocol.lua"
-      - "online_signaling.lua"
-      - "tests/online_protocol_spec.lua"
-      - "tests/online_signaling_spec.lua"
+      - "online.lua"
+      - "online_*.lua"
+      - "tests/online_*_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
   pull_request:
     paths:
-      - "online_protocol.lua"
-      - "online_signaling.lua"
-      - "tests/online_protocol_spec.lua"
-      - "tests/online_signaling_spec.lua"
+      - "online.lua"
+      - "online_*.lua"
+      - "tests/online_*_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
 
 jobs:
-  lua-protocol:
+  lua-online-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +23,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.4
-      - name: Run online protocol and signaling tests
+      - name: Run multiplayer module tests
         run: |
           lua5.4 tests/online_protocol_spec.lua
           lua5.4 tests/online_signaling_spec.lua
+          lua5.4 tests/online_room_spec.lua
