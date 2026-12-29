@@ -18,6 +18,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - `online_json.lua`: self-contained JSON codec for the Android native bridge.
 - `online_android_http.lua`: Android bootstrap joining the JNI module, Lua wrapper, and asynchronous HTTP driver.
 - `online_webrtc.lua`: Lua adapter for host-star WebRTC DataChannels.
+- `online_game_session.lua`: host-authoritative input validation and snapshot exchange adapter, designed to connect through minimal callbacks to the existing game simulation.
 - `native/webrtc/webrtc_native.cpp`: candidate libdatachannel C API binding; native build and runtime verification are still pending.
 - `native/android/`: candidate Java/JNI HTTPS implementation with bounded asynchronous requests and TLS verification.
 - `online_signaling_async.lua`: callback-based signaling client using the HTTP completion queue; the original synchronous signaling client remains available and unchanged.
@@ -31,7 +32,7 @@ The original LAN transport in `network.lua` remains separate and must not be rep
 - A candidate native WebRTC binding exists but is not yet compiled, linked, or packaged for Android/desktop.
 - No deployed signaling URL is configured in the game.
 - The new Lua modules are not yet wired into `menu.lua` or `main.lua`.
-- No online gameplay synchronization, APK, or playable multiplayer build exists yet.
+- The host-authoritative session layer is implemented and unit-tested, but it is not yet connected to the original game simulation. No APK or playable multiplayer build exists yet.
 
 ## Validation
 GitHub Actions has separate regression suites for the signaling Worker and Lua online modules (protocol, signaling client, and room orchestration). The Lua suite covering protocol, signaling client, room orchestration, and facade passed in GitHub Actions runs `52436630599`, `52436642908`, and `52436650885`. These tests do not validate the native WebRTC bridge or game integration. The original LAN implementation must remain unchanged and be regression-tested after integration.
