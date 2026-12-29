@@ -4,6 +4,7 @@
 local Json = require("online_json")
 
 local Adapter = {}
+local function validPlayerId(id) return type(id) == "string" and id:match("^p[1-4]$") ~= nil end
 Adapter.__index = Adapter
 
 function Adapter.new(native, iceServers)
@@ -49,19 +50,29 @@ end
 
 function Adapter.syncPeers(self, players, localId, role)
     if self.closed then return nil, "transport_closed" end
-    if type(players) ~= "table" or type(localId) ~= "string"
+    if type(players) ~= "table" or not validPlayerId(localId)
         or (role ~= "host" and role ~= "client") then return nil, "invalid_peer_roster" end
-    self.localId, self.role = localId, role
-    local desired, hostId = {}, nil
+    local roster, count, hostCount = {}, 0, 0
     for _, player in ipairs(players) do
-        if player.host == true or player.id == "p1" then hostId = player.id end
-    end
-    if role == "host" then
-        for _, player in ipairs(players) do
-            if player.id ~= localId then desired[player.id] = true end
+        if type(player) ~= "table" or not validPlayerId(player.id) or roster[player.id] then
+            return nil, "invalid_peer_roster"
         end
+        roster[player.id] = player
+        count = count + 1
+        if player.id == "p1" or player.host == true then
+            hostCount = hostCount + 1
+            if player.id ~= "p1" then return nil, "host_must_be_p1" end
+        end
+    end
+    if count < 2 or count > 4 or hostCount ~= 1 or not roster[localId] then
+        return nil, "invalid_peer_roster"
+    end
+    if role == "host" and localId ~= "p1" then return nil, "host_must_be_p1" end
+    if role == "client" and (localId == "p1" or not roster.p1) then return nil, "host_not_found" end
+    local desired, hostId = {}, "p1"
+    if role == "host" then
+        for peerId in pairs(roster) do if peerId ~= localId then desired[peerId] = true end end
     else
-        if not hostId or hostId == localId then return nil, "host_not_found" end
         desired[hostId] = true
     end
     for peerId in pairs(self.peerIds) do
@@ -74,10 +85,9 @@ function Adapter.syncPeers(self, players, localId, role)
             self.peerIds[peerId] = true
         end
     end
-    self.hostId = hostId or (role == "host" and localId or nil)
+    self.localId, self.role, self.hostId = localId, role, hostId
     return true
 end
-
 function Adapter.startDataChannels(self, players, localId)
     if self.closed then return nil, "transport_closed" end
     if localId ~= self.localId then return nil, "local_player_mismatch" end
@@ -144,6 +154,7 @@ end
 function Adapter.closeAll(self)
     if self.closed then return end
     self.peerIds, self.events = {}, {}
+    self.closed = true
     self.hostId, self.localId, self.role = nil, nil, nil
     self.native.closeAll()
 end
