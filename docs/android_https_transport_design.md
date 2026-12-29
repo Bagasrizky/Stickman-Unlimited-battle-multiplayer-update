@@ -85,4 +85,4 @@ Do not log authorization tokens, room credentials, or complete request/response 
 
 ## Status
 
-This is an implementation design, not a working native module. No Java or C++ transport source has been added yet, and no Android build or device test has been performed. The Lua fake-driver tests do not prove native HTTPS functionality.
+A first Android Java worker implementation now exists at `native/android/src/java/org/love2d/nativehttp/NativeHttp.java`, with its source-root marker at `native/android/java.txt`. It provides bounded asynchronous HTTPS requests and a JSON completion queue. It is not yet a working Lua native module: the JNI/Lua C bridge, `Android.mk`, JSON-to-Lua conversion, and integration into a pinned LÖVE 11.5 Android tree are still missing. No Android build or device test has been performed. The Lua fake-driver tests do not prove native HTTPS functionality.
