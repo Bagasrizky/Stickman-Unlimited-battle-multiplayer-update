@@ -21,7 +21,7 @@ end
 
 function P2P.syncPeers(players, localPlayerId, role)
     if not adapter then return nil, 'not_configured' end
-    return adapter:syncPeers(players, localPlayerId, role)
+    return adapter.syncPeers(players, localPlayerId, role)
 end
 
 function P2P.update(dt)
@@ -46,7 +46,7 @@ end
 
 function P2P.send(packet, peerId)
     if not adapter then return nil, 'not_configured' end
-    return adapter:sendData(packet, peerId)
+    return adapter.sendData(packet, peerId)
 end
 
 function P2P.consumeEvents()
