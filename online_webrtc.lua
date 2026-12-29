@@ -1,6 +1,6 @@
 -- online_webrtc.lua
 -- Lua adapter for the native libdatachannel module. Gameplay packets are JSON
--- over direct reliable DataChannels; signaling is forwarded to the HTTPS room.
+-- over direct reliable DataChannels; signaling is exchanged out-of-band by copy/paste.
 local Json = require("online_json")
 
 local Adapter = {}
