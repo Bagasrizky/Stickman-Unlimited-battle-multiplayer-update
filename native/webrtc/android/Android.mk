@@ -29,7 +29,7 @@ include $(PREBUILT_STATIC_LIBRARY)
 include $(CLEAR_VARS)
 LOCAL_MODULE := webrtc_native
 LOCAL_MODULE_FILENAME := webrtc_native
-LOCAL_SRC_FILES := webrtc_native.cpp
+LOCAL_SRC_FILES := webrtc_native.cpp stdio_compat.cpp
 LOCAL_CPPFLAGS += -std=c++17 -fexceptions -frtti -DRTC_STATIC -DRTC_ENABLE_MEDIA=0 -DRTC_ENABLE_WEBSOCKET=0
 LOCAL_C_INCLUDES += $(LOCAL_PATH)/include $(LOCAL_PATH)/luajit
 LOCAL_STATIC_LIBRARIES := webrtc_datachannel webrtc_usrsctp webrtc_juice webrtc_ssl webrtc_crypto
