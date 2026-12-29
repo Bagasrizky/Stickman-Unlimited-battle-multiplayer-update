@@ -9,6 +9,7 @@ on:
       - "online_json.lua"
       - "online_android_http.lua"
       - "native/android/**"
+      - "native/webrtc/**"
       - "tests/online_*_spec.lua"
       - "tests/native_http_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
