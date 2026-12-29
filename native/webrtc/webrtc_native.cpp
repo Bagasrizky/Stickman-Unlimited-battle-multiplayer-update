@@ -2,8 +2,10 @@
 // Candidate LÖVE/LuaJIT binding for libdatachannel v0.25.0.
 // All libdatachannel callbacks enqueue owned events; Lua is touched only by pollEvents().
 #include <rtc/rtc.h>
+extern "C" {
 #include <lua.h>
 #include <lauxlib.h>
+}
 #include <algorithm>
 #include <deque>
 #include <memory>
