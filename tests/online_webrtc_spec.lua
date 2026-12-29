@@ -50,6 +50,8 @@ assert(native.lastSignal.id=="p2")
 transport.closeAll()
 assert(native.allClosed and transport.available())
 assert(transport.syncPeers({{id="p1",host=true},{id="p2"}}, "p1", "host"))
+native.signal("p2", "ice", {candidate="candidate:2"})
+assert(sentSignal and sentSignal.payload.candidate == "candidate:2")
 
 local clientNative=fakeNative()
 local client=Adapter.new(clientNative, {})
