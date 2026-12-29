@@ -6,6 +6,8 @@ For the Android build, use a Java-side asynchronous HTTPS executor exposed to Lu
 
 This is an Android-specific implementation. Desktop will need a separate native transport that preserves the same Lua adapter contract.
 
+The upstream LÖVE 11.5 `GameActivity` extends SDL's `SDLActivity`, and its source exposes the current activity through SDL's `mSingleton` pattern. The native bridge still needs a verified way to obtain the current thread's `JNIEnv` and resolve the app class from the correct class loader; it must not assume an arbitrary native worker thread can use `FindClass` for application classes.
+
 ## Android module layout
 
 Target the verified LÖVE 11.5 third-party module layout:
@@ -85,4 +87,4 @@ Do not log authorization tokens, room credentials, or complete request/response 
 
 ## Status
 
-A first Android Java worker implementation now exists at `native/android/src/java/org/love2d/nativehttp/NativeHttp.java`, with its source-root marker at `native/android/java.txt`. It provides bounded asynchronous HTTPS requests and a JSON completion queue. It is not yet a working Lua native module: the JNI/Lua C bridge, `Android.mk`, JSON-to-Lua conversion, and integration into a pinned LÖVE 11.5 Android tree are still missing. No Android build or device test has been performed. The Lua fake-driver tests do not prove native HTTPS functionality.
+A first Android Java worker implementation now exists at `native/android/src/java/org/love2d/nativehttp/NativeHttp.java`, with its source-root marker at `native/android/java.txt`. It provides bounded asynchronous HTTPS requests, a JSON completion queue, and cancellation suppression. It is not yet a working Lua native module: the JNI/Lua C bridge, `Android.mk`, JSON-to-Lua conversion, and integration into a pinned LÖVE 11.5 Android tree are still missing. No Android build or device test has been performed. The Lua fake-driver tests do not prove native HTTPS functionality.
