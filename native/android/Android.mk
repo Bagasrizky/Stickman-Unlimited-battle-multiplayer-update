@@ -6,9 +6,8 @@ LOCAL_MODULE_FILENAME := native_http
 
 LOCAL_CPPFLAGS := -std=c++11 -fvisibility=hidden
 LOCAL_C_INCLUDES := \
-    $(LOCAL_PATH) \
-    $(LOCAL_PATH)/../../../../src \
-    $(LOCAL_PATH)/../../../../src/common
+    $(LOCAL_PATH)/../../SDL2/include \
+    $(LOCAL_PATH)/../../LuaJIT-2.1/src
 
 LOCAL_SRC_FILES := native_http.cpp
 LOCAL_SHARED_LIBRARIES := liblove
