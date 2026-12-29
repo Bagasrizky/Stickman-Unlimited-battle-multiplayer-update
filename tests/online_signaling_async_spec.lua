@@ -11,17 +11,17 @@ end
 
 local function fixture()
     local driver = { pending = {}, cancelled = {} }
-    function driver:start(id, method, url, body)
+    function driver.start(id, method, url, body)
         self.pending[id] = { method=method, url=url, body=body }
         return true
     end
-    function driver:poll()
+    function driver.poll()
         local out = self.events or {}
         self.events = {}
         return out
     end
-    function driver:cancel(id) self.cancelled[#self.cancelled+1] = id; return true end
-    function driver:close() self.closed = true end
+    function driver.cancel(id) self.cancelled[#self.cancelled+1] = id; return true end
+    function driver.close() self.closed = true end
     local client = Signaling.new("https://signal.example/", driver)
     local function respond(id, status, payload, err)
         driver.events = {{id=id, status=status or 200, payload=payload, error=err}}
