@@ -47,6 +47,7 @@ jobs:
           set -euxo pipefail
           export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/25.2.9519653"
           git clone --filter=blob:none --recurse-submodules --shallow-submodules --depth 1 --branch v0.25.0 https://github.com/paullouisageneau/libdatachannel.git "$RUNNER_TEMP/libdatachannel"
+          git -C "$RUNNER_TEMP/libdatachannel" apply "$GITHUB_WORKSPACE/native/webrtc/patches/libdatachannel-0.25.0-android-libcxx.patch"
           cmake -S "$RUNNER_TEMP/libdatachannel" -B "$RUNNER_TEMP/libdatachannel-build" -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
