@@ -23,7 +23,7 @@ function Room.new(baseUrl, httpDriver, peerTransport, options)
         signaling = Signaling.new(baseUrl, httpDriver, options),
         peer = peerTransport,
         status = "offline", role = nil, roomCode = nil, playerId = nil,
-        players = {}, allReady = false, lastPoll = 0, pollInterval = 0.35,
+        players = {}, gameplayEvents = {}, allReady = false, lastPoll = 0, pollInterval = 0.35,
         pollBusy = false, error = nil, closed = false,
     }, Room)
 
@@ -151,6 +151,22 @@ end
 function Room:update(dt)
     if self.closed then return end
     if type(self.peer.update) == "function" then self.peer.update(dt) end
+    if type(self.peer.consumeEvents) == "function" then
+        local incoming = self.peer.consumeEvents() or {}
+        for _, event in ipairs(incoming) do
+            if event.type == "gameplay" and type(event.packet) == "table" then
+                if self.role == "client" and event.packet.type == "match_start"
+                    and event.packet.version == 1 and event.peerId == self.hostId then
+                    self.status = "playing"
+                end
+                self.gameplayEvents[#self.gameplayEvents + 1] = event
+            elseif event.type == "closed" or event.type == "error" then
+                self.gameplayEvents[#self.gameplayEvents + 1] = event
+            else
+                self.gameplayEvents[#self.gameplayEvents + 1] = event
+            end
+        end
+    end
     self.signaling:update(dt)
     if self.status ~= "lobby" and self.status ~= "playing" then return end
     dt = math.max(0, math.min(tonumber(dt) or 0, 0.1))
@@ -173,8 +189,18 @@ function Room:startMatch()
     end
     local ok, err = self.peer.startDataChannels(self.players, self.playerId)
     if ok == false then return nil, err or "DataChannel belum siap" end
+    local sent, sendErr = self.peer.sendData({
+        version = 1, type = "match_start", roomCode = self.roomCode
+    })
+    if sent == false or sent == nil then return nil, sendErr or "Gagal memulai pertandingan" end
     self.status = "playing"
     return true
+end
+
+function Room:consumeGameplayEvents()
+    local events = self.gameplayEvents
+    self.gameplayEvents = {}
+    return events
 end
 
 function Room:sendGameplay(packet)
@@ -185,7 +211,7 @@ end
 
 function Room:leaveLocal(reason)
     if type(self.peer.closeAll) == "function" then pcall(self.peer.closeAll) end
-    self.players, self.roomCode, self.playerId, self.role = {}, nil, nil, nil
+    self.players, self.gameplayEvents, self.roomCode, self.playerId, self.role = {}, {}, nil, nil, nil
     self.signaling.roomCode, self.signaling.playerId = nil, nil
     self.signaling.token, self.signaling.role = nil, nil
     self.status, self.allReady, self.pollBusy = "offline", false, false
