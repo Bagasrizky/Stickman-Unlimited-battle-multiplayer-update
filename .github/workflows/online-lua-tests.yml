@@ -28,3 +28,4 @@ jobs:
           lua5.4 tests/online_protocol_spec.lua
           lua5.4 tests/online_signaling_spec.lua
           lua5.4 tests/online_room_spec.lua
+          lua5.4 tests/online_facade_spec.lua
