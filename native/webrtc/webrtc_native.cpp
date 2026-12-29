@@ -280,6 +280,14 @@ int l_sendData(lua_State *L) {
     return 1;
 }
 
+int l_isOpen(lua_State *L) {
+    const char *id = luaL_checkstring(L, 1);
+    std::lock_guard<std::mutex> lock(peersMutex);
+    Peer *peer = findPeer(id);
+    lua_pushboolean(L, peer && peer->dc >= 0 && rtcIsOpen(peer->dc));
+    return 1;
+}
+
 int l_closePeer(lua_State *L) {
     const char *id = luaL_checkstring(L, 1);
     std::unique_ptr<Peer> removed;
@@ -312,7 +320,7 @@ const luaL_Reg functions[] = {
     {"available", l_available}, {"setSignalHandler", l_setSignalHandler},
     {"createPeer", l_createPeer}, {"onSignal", l_onSignal},
     {"pollEvents", l_pollEvents}, {"sendData", l_sendData},
-    {"closePeer", l_closePeer}, {"closeAll", l_closeAll},
+    {"isOpen", l_isOpen}, {"closePeer", l_closePeer}, {"closeAll", l_closeAll},
     {nullptr, nullptr}
 };
 }
