@@ -49,6 +49,9 @@ end)
 
 test("ready and signaling requests carry the room token", function()
     local transport = fakeTransport(function(method, url)
+        if url:match("/join$") then
+            return 201, { playerId = "p2", token = "guest-token" }
+        end
         if url:match("/ready$") then return 200, { allReady = true, players = {} } end
         if url:match("/signal$") then return 200, { accepted = true } end
         return 500, { error = "unexpected" }
