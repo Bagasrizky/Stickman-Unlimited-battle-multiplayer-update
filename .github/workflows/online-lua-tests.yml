@@ -11,6 +11,7 @@ on:
       - "native/android/**"
       - "native/webrtc/**"
       - "tests/online_*_spec.lua"
+      - "tests/test_serverless_p2p.lua"
       - "tests/native_http_spec.lua"
       - ".github/workflows/online-lua-tests.yml"
   pull_request:
