@@ -5,7 +5,8 @@ local signalText = ""
 local inputFocused = false
 local dataChannelOpen = false
 local receivedMessages = 0
-local buttons = {}\nlocal lastPress = { time = -1, x = -10000, y = -10000 }
+local buttons = {}
+local lastPress = { time = -1, x = -10000, y = -10000 }
 local font, smallFont
 
 local STUN = { "stun:stun.l.google.com:19302" }
