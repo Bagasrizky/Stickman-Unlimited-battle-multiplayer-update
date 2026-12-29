@@ -76,6 +76,7 @@ jobs:
           MODULE="$RUNNER_TEMP/love-android/love/src/jni/lua-modules/webrtc_native"
           mkdir -p "$MODULE/include" "$MODULE/luajit" "$MODULE/prebuilt/arm64-v8a"
           cp native/webrtc/webrtc_native.cpp "$MODULE/webrtc_native.cpp"
+          cp native/webrtc/android/stdio_compat.cpp "$MODULE/stdio_compat.cpp"
           cp native/webrtc/android/Android.mk "$MODULE/Android.mk"
           cp -R "$RUNNER_TEMP/libdatachannel-install/include/rtc" "$MODULE/include/rtc"
           LUA_HEADER="$(find "$RUNNER_TEMP/love-android/love/src/jni/LuaJIT-2.1" -type f -name lua.h -print -quit)"
