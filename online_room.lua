@@ -17,7 +17,9 @@ end
 function Room.new(baseUrl, httpTransport, peerTransport)
     assert(type(peerTransport) == "table", "peerTransport wajib disediakan")
     assert(type(peerTransport.available) == "function", "peerTransport.available wajib tersedia")
-    return setmetatable({
+    assert(type(peerTransport.setSignalHandler) == "function",
+        "peerTransport.setSignalHandler wajib tersedia untuk mengirim SDP/ICE lokal")
+    local self = setmetatable({
         signaling = Signaling.new(baseUrl, httpTransport),
         peer = peerTransport,
         status = "offline",
@@ -31,6 +33,13 @@ function Room.new(baseUrl, httpTransport, peerTransport)
         pollInterval = 0.35,
         error = nil,
     }, Room)
+    -- Native WebRTC menghasilkan offer/answer/ICE secara asynchronous.
+    -- Semua sinyal keluar dikirim lewat signaling HTTPS, bukan DataChannel.
+    self.peer.setSignalHandler(function(targetPlayerId, signalType, payload)
+        if not self.signaling:isInRoom() then return nil, "not_in_room" end
+        return self.signaling:sendSignal(targetPlayerId, signalType, payload)
+    end)
+    return self
 end
 
 function Room:available()
