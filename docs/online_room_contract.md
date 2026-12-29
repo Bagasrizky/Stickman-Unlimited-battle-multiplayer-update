@@ -8,7 +8,8 @@
 - Refresh room membership and readiness.
 - Deliver incoming SDP/ICE messages to the native peer adapter.
 - Ask the adapter to establish direct peer connections.
-- Permit host match start only when 2–4 players are present and the signaling service reports all players ready.
+- Treat the host as ready automatically (matching the existing LAN lobby, where the host does not need to press Ready).
+- Permit host match start only when 2–4 players are present and every joining player is ready.
 - Send gameplay packets only through the native WebRTC DataChannel adapter.
 - Close peer connections and leave the room cleanly.
 
