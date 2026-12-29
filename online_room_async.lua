@@ -22,7 +22,7 @@ function Room.new(baseUrl, httpDriver, peerTransport, options)
     local self = setmetatable({
         signaling = Signaling.new(baseUrl, httpDriver, options),
         peer = peerTransport,
-        status = "offline", role = nil, roomCode = nil, playerId = nil,
+        status = "offline", role = nil, roomCode = nil, playerId = nil, hostId = nil,
         players = {}, gameplayEvents = {}, allReady = false, lastPoll = 0, pollInterval = 0.35,
         pollBusy = false, error = nil, closed = false,
     }, Room)
@@ -44,6 +44,10 @@ end
 
 function Room:_applyPlayers(players, allReady)
     self.players = copyPlayers(players)
+    self.hostId = nil
+    for _, player in ipairs(self.players) do
+        if player.host or player.id == "p1" then self.hostId = player.id; break end
+    end
     self.allReady = allReady == true
 end
 
@@ -53,7 +57,7 @@ function Room:_fail(reason)
     if self.signaling:isInRoom() then
         self.signaling:leave(function() end)
     end
-    self.players, self.roomCode, self.playerId, self.role = {}, nil, nil, nil
+    self.players, self.roomCode, self.playerId, self.role, self.hostId = {}, nil, nil, nil, nil
     self.allReady, self.pollBusy, self.lastPoll = false, false, 0
     self.status = "error"
     return nil, self.error
@@ -211,7 +215,7 @@ end
 
 function Room:leaveLocal(reason)
     if type(self.peer.closeAll) == "function" then pcall(self.peer.closeAll) end
-    self.players, self.gameplayEvents, self.roomCode, self.playerId, self.role = {}, {}, nil, nil, nil
+    self.players, self.gameplayEvents, self.roomCode, self.playerId, self.role, self.hostId = {}, {}, nil, nil, nil, nil
     self.signaling.roomCode, self.signaling.playerId = nil, nil
     self.signaling.token, self.signaling.role = nil, nil
     self.status, self.allReady, self.pollBusy = "offline", false, false
