@@ -124,7 +124,8 @@ function Protocol.acceptSnapshot(session, packet, authenticatedHostId)
         or packet.type ~= "snapshot" or packet.matchId ~= session.matchId then
         return nil, "invalid_snapshot_packet"
     end
-    if packet.sender ~= authenticatedHostId or authenticatedHostId == session.localPlayerId then
+    if not integer(authenticatedHostId, 1, 4)
+        or packet.sender ~= authenticatedHostId or authenticatedHostId == session.localPlayerId then
         return nil, "sender_mismatch"
     end
     if not integer(packet.seq, 1, 2147483647)
