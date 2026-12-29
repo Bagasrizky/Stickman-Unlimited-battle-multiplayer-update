@@ -98,7 +98,7 @@ void closePeer(Peer *peer) {
     if (!peer) return;
     if (peer->dc >= 0) {
         rtcClose(peer->dc);
-        rtcDelete(peer->dc);
+        rtcDeleteDataChannel(peer->dc);
         peer->dc = -1;
     }
     if (peer->pc >= 0) {
@@ -214,6 +214,9 @@ int l_onSignal(lua_State *L) {
         if (peer->remoteDescription)
             result = rtcAddRemoteCandidate(peer->pc, cand.c_str(), mid.empty() ? nullptr : mid.c_str());
         else {
+            if (peer->earlyIce.size() >= 128) {
+                lua_pushnil(L); lua_pushliteral(L, "ice_queue_full"); return 2;
+            }
             peer->earlyIce.emplace_back(cand, mid);
             result = 0;
         }
