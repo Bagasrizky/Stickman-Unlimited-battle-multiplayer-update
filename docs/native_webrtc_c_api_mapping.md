@@ -2,7 +2,7 @@
 
 This document maps the selected libdatachannel C API to the Lua bridge contract. It is a design record, not compiled native code.
 
-## Verified upstream API surface
+## Pinned upstream API surface\n\nThe selected source is libdatachannel v0.25.0, resolved commit `af4d275e6a61ba3da7ed83dec8d2edb63f51a2bc`. Exact tag and dependency revisions are recorded in `docs/libdatachannel_dependency.md`.\n\n## Verified upstream API surface
 
 The upstream C API is exposed by `rtc/rtc.h` and documents these operations:
 
