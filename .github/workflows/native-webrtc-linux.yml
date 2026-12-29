@@ -1,0 +1,54 @@
+name: Native WebRTC Linux build
+
+on:
+  push:
+    branches:
+      - integration/async-online-facade
+    paths:
+      - "native/webrtc/**"
+      - "docs/libdatachannel_dependency.md"
+      - ".github/workflows/native-webrtc-linux.yml"
+  pull_request:
+    paths:
+      - "native/webrtc/**"
+      - "docs/libdatachannel_dependency.md"
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools and LuaJIT
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential pkg-config libssl-dev libluajit-5.1-dev
+      - name: Build pinned libdatachannel
+        run: |
+          git clone --filter=blob:none --recurse-submodules --shallow-submodules --branch v0.25.0 https://github.com/paullouisageneau/libdatachannel.git "$RUNNER_TEMP/libdatachannel"
+          cmake -S "$RUNNER_TEMP/libdatachannel" -B "$RUNNER_TEMP/libdatachannel-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/libdatachannel-install" \
+            -DBUILD_SHARED_LIBS=ON \
+            -DNO_WEBSOCKET=ON -DNO_MEDIA=ON -DNO_EXAMPLES=ON -DNO_TESTS=ON
+          cmake --build "$RUNNER_TEMP/libdatachannel-build" --parallel 2
+          cmake --install "$RUNNER_TEMP/libdatachannel-build"
+      - name: Compile LuaJIT native module
+        env:
+          LIBDATACHANNEL_ROOT: ${{ runner.temp }}/libdatachannel-install
+          LUAJIT_ROOT: /usr
+          INSTALL_PREFIX: ${{ github.workspace }}/native/webrtc/dist
+        run: |
+          chmod +x native/webrtc/build.sh
+          native/webrtc/build.sh
+      - name: Verify exported module
+        run: |
+          test -f native/webrtc/dist/webrtc_native.so
+          ldd native/webrtc/dist/webrtc_native.so
+          luajit -e 'package.cpath = "native/webrtc/dist/?.so;" .. package.cpath; local m = require("webrtc_native"); assert(m.available()); for _, k in ipairs({"setSignalHandler","createPeer","onSignal","pollEvents","sendData","isOpen","closePeer","closeAll"}) do assert(type(m[k]) == "function", k) end; m.closeAll(); print("native module load/API smoke test passed")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webrtc-native-linux-x86_64
+          path: native/webrtc/dist/webrtc_native.so
+          if-no-files-found: error
+          retention-days: 14
