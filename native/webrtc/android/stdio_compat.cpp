@@ -1,13 +1,19 @@
-// Android NDK compatibility shim for static third-party archives that still
-// reference the desktop stdio stream globals. Route console streams to /dev/null.
+// Compatibility definitions for third-party static archives that reference
+// desktop stdio globals. Android bionic exposes these names as macros, so
+// undefine them in this translation unit before defining linkable symbols.
 #include <cstdio>
+#undef stdin
+#undef stdout
+#undef stderr
+
 extern "C" {
 FILE *stdin = nullptr;
 FILE *stdout = nullptr;
 FILE *stderr = nullptr;
 }
+
 __attribute__((constructor)) static void init_stdio_compat_streams() {
-    if (!stdin) stdin = std::fopen("/dev/null", "r");
-    if (!stdout) stdout = std::fopen("/dev/null", "w");
-    if (!stderr) stderr = std::fopen("/dev/null", "w");
+    stdin = std::fopen("/dev/null", "r");
+    stdout = std::fopen("/dev/null", "w");
+    stderr = std::fopen("/dev/null", "w");
 }
