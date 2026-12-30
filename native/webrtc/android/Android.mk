@@ -28,7 +28,10 @@ include $(PREBUILT_STATIC_LIBRARY)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE := webrtc_native
-LOCAL_MODULE_FILENAME := webrtc_native
+# Android NDK treats LOCAL_MODULE_FILENAME as the literal output basename.
+# Keep the conventional lib*.so name so LÖVE's Lua require("webrtc_native")
+# can dlopen the packaged native library.
+LOCAL_MODULE_FILENAME := libwebrtc_native
 LOCAL_SRC_FILES := webrtc_native.cpp stdio_compat.cpp
 LOCAL_CPPFLAGS += -std=c++17 -fexceptions -frtti -DRTC_STATIC -DRTC_ENABLE_MEDIA=0 -DRTC_ENABLE_WEBSOCKET=0
 LOCAL_C_INCLUDES += $(LOCAL_PATH)/include $(LOCAL_PATH)/luajit
